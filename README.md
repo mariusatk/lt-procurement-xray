@@ -1,5 +1,7 @@
 # Public Money X-Ray
 
+**Live demo: <https://lt-procurement-xray-muwx4umkaezdwyfrksta3e.streamlit.app/>** (the interface is in Lithuanian) · Source code: <https://github.com/mariusatk/lt-procurement-xray>
+
 A learning/portfolio project that analyzes Lithuanian public procurement data (OpenTender, OCDS format), years
 2020-2024. It describes what the data contains and how complete it is, and it looks for **statistical anomalies**.
 An anomaly is a pattern that differs from the rest of the data; it says nothing about the reasons behind it.
@@ -274,7 +276,7 @@ chosen year only. **A year flagged as lower coverage (2024) shows a warning at t
 coverage numbers next to those of the other years. CSV downloads carry the year in the file name (for example
 `pirkimai_2024.csv`).
 
-**Look.** The design reference is [docs/design/mockup_overview.html](docs/design/mockup_overview.html); the app follows it as
+**Look.** The design reference is an HTML mock-up (`docs/design/mockup_overview.html`, kept in the private working copy, not in the public repository); the app follows it as
 closely as Streamlit allows (see "What differs from the mockup" below). Pages (chosen in the sidebar):
 
 1. **Overview** - key numbers, tenders per record month, known contract value by CPV division, the single-bid share
@@ -369,6 +371,8 @@ Do not set `PUBLIC_MODE` (or set it to `1`) on a public deployment. The tests co
 (`tests/test_public_mode.py`, `tests/test_public_db.py`); tests that need the full database skip themselves when it is absent.
 
 ### Publishing
+
+The app is live at <https://lt-procurement-xray-muwx4umkaezdwyfrksta3e.streamlit.app/>; the public repository is <https://github.com/mariusatk/lt-procurement-xray>. Later changes are pushed to that repository as ordinary commits (history is never rewritten): see "Updating the public repo later" in [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 Public deployment (Streamlit Community Cloud) is done from a NEW repository with one commit, never from this history.
 `python src\prepare_public_repo.py <new folder>` copies the public files (not `CLAUDE.md`, not `docs/design/`, no `data/` except
