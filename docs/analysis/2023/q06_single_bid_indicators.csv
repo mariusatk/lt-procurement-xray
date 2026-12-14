@@ -1,0 +1,4 @@
+indicator,n_tenders,pct_of_tenders_with_data,n_tenders_all_lots,pct_of_all_lots_tenders
+every lot with data has exactly 1 electronic bid (max = 1),782,39.8,653,43.5
+at least one lot with data has exactly 1 electronic bid (min = 1),1006,51.1,732,48.8
+no electronic bid at all (total = 0),15,0.8,14,0.9

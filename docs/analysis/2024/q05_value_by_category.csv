@@ -1,0 +1,5 @@
+main_category,n_tenders,n_with_value,median_eur,total_eur,pct_with_value,pct_of_known_value,note
+goods,2650,1720,158640,2613314160,64.9,41.7,
+services,1839,1132,177128,2447910392,61.6,39.1,
+works,310,160,1504924,1199725768,51.6,19.2,
+(missing in source),2,2,313043,626086,100.0,0.0,n < 30

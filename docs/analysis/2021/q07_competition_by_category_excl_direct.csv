@@ -1,0 +1,5 @@
+main_category,n_tenders,pct_with_bid_data,n_with_bid_data,n_single_bid,pct_single_bid,range_low,range_high,pct_any_single_bid_lot,median_total_bids,note
+goods,2583,42.4,1095,302,27.6,25.0,30.3,42.6,3.0,
+services,1552,43.2,670,279,41.6,38.0,45.4,47.0,2.0,
+works,164,23.8,39,2,5.1,1.4,16.9,5.1,4.0,
+(missing in source),30,66.7,20,6,30.0,14.5,51.9,40.0,2.5,n < 30 with bid data

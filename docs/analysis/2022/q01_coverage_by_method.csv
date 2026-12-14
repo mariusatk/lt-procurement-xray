@@ -1,0 +1,5 @@
+procurement_method,n_tenders,n_with_value,pct_with_value,n_with_bid_data,pct_with_bid_data,note
+open,4384,3162,72.1,1981,45.2,
+selective,308,189,61.4,84,27.3,
+direct,268,236,88.1,138,51.5,
+(missing in source),30,0,0.0,0,0.0,

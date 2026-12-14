@@ -1,0 +1,11 @@
+rank,buyer_id,buyer_name,n_tenders,pct_of_tenders,n_with_value,pct_with_value,value_eur,pct_of_known_value,note
+1,327adf51-a3bf-4bde-85e3-d40efd29034d,Lietuvos sveikatos mokslų universiteto ligoninė Kauno klinikos,366,8.0,275,75.1,65538599,2.3,
+2,3823dcd8-15c7-4ce2-a3cc-1c88c00270a0,VšĮ Vilniaus universiteto ligoninė Santaros klinikos,259,5.7,218,84.2,85911834,3.0,
+3,29347174-c81e-4f27-b28d-55531e63997e,VšĮ Klaipėdos universitetinė ligoninė,167,3.7,139,83.2,8526902,0.3,
+4,73230357-0a24-4213-a581-20d32d1cf263,"AB ""Lietuvos geležinkeliai""",166,3.6,101,60.8,104582477,3.6,
+5,d54cb4cc-561d-443a-a492-e293fdaf6a69,AB „Kelių priežiūra“,118,2.6,102,86.4,91508224,3.2,
+6,7378e783-c854-486b-a0ae-252f6d5af292,Valstybės įmonė Valstybinių miškų urėdija,97,2.1,54,55.7,150675905,5.2,
+7,733a3c39-7c7d-43e8-a06f-6637aa83f397,Priešgaisrinės apsaugos ir gelbėjimo departamentas prie Vidaus reikalų ministerijos,86,1.9,53,61.6,25571341,0.9,
+8,57f5f2f2-d13b-409d-a78d-65a41b07b122,UAB „Ignitis grupės paslaugų centras“,84,1.8,54,64.3,193262101,6.7,
+9,8ba1bc85-5970-422e-92ea-f54a791841df,Viešoji įstaiga CPO LT,80,1.8,40,50.0,80838578,2.8,
+10,fc9f57cf-b384-4f74-9dbe-e1566d28c0ed,Lietuvos sveikatos mokslų universitetas,75,1.6,47,62.7,2572599,0.1,

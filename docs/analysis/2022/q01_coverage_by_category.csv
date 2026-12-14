@@ -1,0 +1,5 @@
+main_category,n_tenders,n_with_value,pct_with_value,n_with_bid_data,pct_with_bid_data,note
+goods,2889,2114,73.2,1227,42.5,
+services,1854,1329,71.7,883,47.6,
+works,195,101,51.8,54,27.7,
+(missing in source),52,43,82.7,39,75.0,

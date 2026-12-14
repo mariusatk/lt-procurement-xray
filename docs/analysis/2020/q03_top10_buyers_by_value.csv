@@ -1,0 +1,11 @@
+rank,buyer_id,buyer_name,n_tenders,pct_of_tenders,n_with_value,pct_with_value,value_eur,pct_of_known_value,note
+1,8ba1bc85-5970-422e-92ea-f54a791841df,Viešoji įstaiga CPO LT,70,1.6,35,50.0,514743100,17.9,
+2,73230357-0a24-4213-a581-20d32d1cf263,"AB ""Lietuvos geležinkeliai""",144,3.3,106,73.6,288787316,10.0,
+3,acae4d82-3952-4dcb-ba1d-a4dd492b751e,Gynybos resursų agentūra prie Krašto apsaugos ministerijos,77,1.8,62,80.5,142138864,4.9,
+4,7182ae53-e996-4ec0-a806-133bfd5846af,"LITGRID, AB",4,0.1,4,100.0,124778418,4.3,
+5,3823dcd8-15c7-4ce2-a3cc-1c88c00270a0,VšĮ Vilniaus universiteto ligoninė Santaros klinikos,304,6.9,265,87.2,121125830,4.2,
+6,8e410463-5d93-43be-93a5-4447f64ce319,Lietuvos automobilių kelių direkcija prie Susisiekimo ministerijos,47,1.1,40,85.1,114293065,4.0,
+7,9dc17ed5-e458-46af-aaa3-f8c37e66151d,Kauno miesto savivaldybės administracija,42,1.0,33,78.6,101168583,3.5,
+8,57f5f2f2-d13b-409d-a78d-65a41b07b122,UAB „Ignitis grupės paslaugų centras“,60,1.4,29,48.3,91410054,3.2,
+9,0ad29c54-4589-4a50-817b-de1c0a99696d,UAB Verslo aptarnavimo centras,18,0.4,13,72.2,70112713,2.4,
+10,cc301ac0-68b9-4dd6-b435-d126c0f46390,Valstybės įmonė Klaipėdos valstybinio jūrų uosto direkcija,20,0.5,10,50.0,62601249,2.2,

@@ -1,0 +1,11 @@
+rank,buyer_id,buyer_name,n_tenders,pct_of_tenders,n_with_value,pct_with_value,value_eur,pct_of_known_value,note
+1,31d585bf-737e-46b3-a293-80c5f460e1b6,UAB „EPSO-G“,7,0.2,5,71.4,221149083,7.7,
+2,57f5f2f2-d13b-409d-a78d-65a41b07b122,UAB „Ignitis grupės paslaugų centras“,84,1.8,54,64.3,193262101,6.7,
+3,e8ae38d8-03d3-424f-bf3f-167fe3b62b19,Vilniaus miesto savivaldybės administracija,57,1.3,45,78.9,169232539,5.9,
+4,30dba7f9-0a4c-4183-ba3c-919c21adeae1,Lietuvos Respublikos krašto apsaugos ministerija,1,0.0,1,100.0,168369923,5.8,
+5,7378e783-c854-486b-a0ae-252f6d5af292,Valstybės įmonė Valstybinių miškų urėdija,97,2.1,54,55.7,150675905,5.2,
+6,acae4d82-3952-4dcb-ba1d-a4dd492b751e,Gynybos resursų agentūra prie Krašto apsaugos ministerijos,66,1.4,53,80.3,141731912,4.9,
+7,73230357-0a24-4213-a581-20d32d1cf263,"AB ""Lietuvos geležinkeliai""",166,3.6,101,60.8,104582477,3.6,
+8,d54cb4cc-561d-443a-a492-e293fdaf6a69,AB „Kelių priežiūra“,118,2.6,102,86.4,91508224,3.2,
+9,3823dcd8-15c7-4ce2-a3cc-1c88c00270a0,VšĮ Vilniaus universiteto ligoninė Santaros klinikos,259,5.7,218,84.2,85911834,3.0,
+10,8ba1bc85-5970-422e-92ea-f54a791841df,Viešoji įstaiga CPO LT,80,1.8,40,50.0,80838578,2.8,

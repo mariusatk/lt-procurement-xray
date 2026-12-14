@@ -1,0 +1,4 @@
+# Everything needed to rebuild the data and run the tests on your own machine: pip install -r requirements-dev.txt
+-r requirements.txt
+openpyxl  # reads the Excel file of the official CPV list (src/build_cpv_names.py only)
+pytest  # runs the tests in tests/ (development only; the app does not need it)

@@ -1,0 +1,11 @@
+rank,buyer_id,buyer_name,n_tenders,pct_of_tenders,n_with_value,pct_with_value,value_eur,pct_of_known_value,note
+1,327adf51-a3bf-4bde-85e3-d40efd29034d,Lietuvos sveikatos mokslų universiteto ligoninė Kauno klinikos,343,7.1,269,78.4,62230799,1.4,
+2,3823dcd8-15c7-4ce2-a3cc-1c88c00270a0,VšĮ Vilniaus universiteto ligoninė Santaros klinikos,246,5.1,193,78.5,85879728,1.9,
+3,c2a0de57-4a09-4899-9c8c-8157298acc2e,Vilniaus universitetas,138,2.8,96,69.6,37442566,0.8,
+4,73230357-0a24-4213-a581-20d32d1cf263,"AB ""Lietuvos geležinkeliai""",133,2.7,76,57.1,85038751,1.9,
+5,8ba1bc85-5970-422e-92ea-f54a791841df,Viešoji įstaiga CPO LT,122,2.5,79,64.8,127870842,2.8,
+6,8e410463-5d93-43be-93a5-4447f64ce319,Lietuvos automobilių kelių direkcija prie Susisiekimo ministerijos,111,2.3,80,72.1,332148174,7.3,
+7,57f5f2f2-d13b-409d-a78d-65a41b07b122,UAB „Ignitis grupės paslaugų centras“,111,2.3,82,73.9,144648366,3.2,
+8,23776609-485c-4932-b868-db64418b2c08,VšĮ Respublikinė Vilniaus universitetinė ligoninė,101,2.1,79,78.2,19218618,0.4,
+9,acae4d82-3952-4dcb-ba1d-a4dd492b751e,Gynybos resursų agentūra prie Krašto apsaugos ministerijos,94,1.9,68,72.3,1099351524,24.0,
+10,d54cb4cc-561d-443a-a492-e293fdaf6a69,AB „Kelių priežiūra“,92,1.9,75,81.5,40537288,0.9,

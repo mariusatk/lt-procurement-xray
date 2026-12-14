@@ -1,0 +1,13 @@
+statistic,value
+tenders with a value (n),3587
+"total, EUR",4246565123
+"mean, EUR",1183877
+"minimum, EUR",140
+"percentile 1, EUR",1883
+"percentile 10, EUR",14893
+"percentile 25, EUR",48625
+"median, EUR",146280
+"percentile 75, EUR",422911
+"percentile 90, EUR",1425533
+"percentile 99, EUR",16796699
+"maximum, EUR",364000000

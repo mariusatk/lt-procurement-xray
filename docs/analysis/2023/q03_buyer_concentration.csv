@@ -1,0 +1,5 @@
+top_k_buyers,pct_of_tenders_held_by_top_k_by_count,pct_of_known_value_held_by_top_k_by_value
+1,7.1,24.0
+5,20.2,50.7
+10,30.7,62.4
+20,45.3,72.9

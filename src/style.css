@@ -1,0 +1,155 @@
+/* Style sheet of the app (loaded by src/app.py). It follows docs/design/mockup_overview.html as closely as Streamlit allows.
+   Colours that Streamlit's theme can set are in .streamlit/config.toml; this file adds the rest.
+   Selectors that start with [data-testid=...] or .st-key-... belong to Streamlit and may change in a new version.
+   The text above the menu ("MENIU") is added by app.py (inject_css) so that all words stay in ui_texts.py. */
+
+:root {
+    --violet: #5140a8; --violet2: #7564d8; --violet-soft: #f0edff; --ink: #25233a; --muted: #77758b;
+    --line: #eceaf3; --bg: #f6f6fa; --teal: #269b8c; --yellow: #fff8df; --yellow-line: #f1df9c;
+    --card-shadow: 0 5px 22px rgba(37, 28, 82, .055);
+}
+
+/* ---- page frame -------------------------------------------------------------------------------------------- */
+/* The transparent Streamlit header lies over our top bar and would swallow clicks on the year selector:
+   the header itself ignores the mouse, only its own buttons (menu, sidebar toggle) keep working. */
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stHeader"], [data-testid="stToolbar"] { pointer-events: none; }
+[data-testid="stHeader"] button, [data-testid="stHeader"] a { pointer-events: auto; }
+[data-testid="stMainBlockContainer"], .block-container { padding: 0 2rem 2rem 2rem; max-width: 1560px; }
+html, body, [data-testid="stApp"] { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+
+/* ---- top bar: year selector on the right ---------------------------------------------------------------- */
+.st-key-topbar {
+    width: calc(100% + 4rem); background: #fff; border-bottom: 1px solid var(--line); margin: 0 -2rem 1.2rem -2rem;
+    padding: .55rem 4rem .55rem 2rem; min-height: 66px; display: flex; align-items: center;
+}
+.st-key-topbar > div { width: 100%; }
+.topbar-label { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+.st-key-topbar [data-baseweb="select"] > div { background: #fff; border: 1px solid var(--line); border-radius: 9px; font-weight: 650; }
+
+/* ---- sidebar --------------------------------------------------------------------------------------------- */
+[data-testid="stSidebar"] { width: 262px !important; min-width: 262px !important; }
+[data-testid="stSidebarHeader"] { padding: 1.2rem 1rem .6rem 1rem; height: auto; }
+[data-testid="stSidebarHeader"] img, [data-testid="stLogo"] { height: 3.6rem; max-width: none; }
+[data-testid="stSidebarNav"]::before {
+    display: block; color: #8e87aa; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: .4rem .9rem .6rem .9rem;
+}
+[data-testid="stSidebarNav"] a { border-radius: 10px; padding: .45rem .75rem; color: #c9c5d8; transition: .18s; }
+[data-testid="stSidebarNav"] a:hover { background: #30284f; color: #fff; }
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+    background: linear-gradient(100deg, #6251bd, #5140a8); color: #fff; box-shadow: 0 6px 15px #17112d;
+}
+[data-testid="stSidebarNav"] a[aria-current="page"] * { color: #fff; }
+[data-testid="stSidebarUserContent"] { border-top: 1px solid #393251; margin-top: .6rem; color: #a8a2bd; font-size: 11px; line-height: 1.6; }
+
+/* ---- breadcrumb line ------------------------------------------------------------------------------------- */
+.topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+.breadcrumb { font-size: 12px; color: var(--muted); }
+.breadcrumb b { color: #4d4770; font-weight: 650; }
+.updated { font-size: 11px; color: #89869a; }
+
+/* ---- hero banner ----------------------------------------------------------------------------------------- */
+.hero {
+    background: linear-gradient(112deg, #4d3b9e 0%, #6654bd 58%, #8476d5 100%); color: #fff; border-radius: 16px;
+    padding: 25px 29px; margin-bottom: 17px; position: relative; overflow: hidden; box-shadow: 0 9px 24px rgba(81, 64, 168, .16);
+}
+.hero:after {
+    content: ""; position: absolute; width: 270px; height: 270px; border: 1px solid rgba(255,255,255,.13); border-radius: 50%;
+    right: 5%; top: -165px; box-shadow: 0 0 0 28px rgba(255,255,255,.035), 0 0 0 58px rgba(255,255,255,.025);
+}
+.hero h1 { font-size: 25px; letter-spacing: -.6px; margin: 0 0 7px; padding: 0; font-weight: 760; color: #fff; position: relative; z-index: 1; }
+.hero p { margin: 0; color: #e9e5ff; font-size: 13px; max-width: 850px; position: relative; z-index: 1; line-height: 1.5; }
+.hero-small { padding: 22px 25px; border-radius: 15px; }
+.hero-small h1 { font-size: 23px; }
+.hero-small p { font-size: 12px; }
+
+/* ---- search box (a selectbox) ---------------------------------------------------------------------------- */
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { background: #fff; border: 1px solid #e8e5f0; border-radius: 10px; min-height: 43px; box-shadow: var(--card-shadow); }
+
+/* ---- cards ------------------------------------------------------------------------------------------------ */
+.card { background: #fff; border: 1px solid #eeecf4; border-radius: 13px; box-shadow: var(--card-shadow); display: block; }
+.panel { padding: 17px 19px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; gap: 10px; flex-wrap: wrap; }
+.panel h2 { font-size: 14px; margin: 0; padding: 0; font-weight: 740; letter-spacing: -.15px; color: var(--ink); }
+.subtle { font-size: 10px; color: #9995a8; }
+.coverage { font-size: 10px; color: #9692a4; border-top: 1px solid #f0eef5; padding-top: 9px; margin-top: 7px; line-height: 1.5; }
+.wide { margin-bottom: 15px; }
+.grid-two { display: grid; grid-template-columns: 1.12fr .88fr; gap: 15px; margin-bottom: 8px; }
+div[data-testid="stVerticalBlockBorderWrapper"] { background: #fff; border-radius: 13px; box-shadow: var(--card-shadow); border-color: #eeecf4; }
+
+/* ---- KPI cards ------------------------------------------------------------------------------------------- */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 6px 0 16px 0; }
+.kpi { padding: 16px 18px; min-height: 105px; }
+.kpi-top { display: flex; justify-content: space-between; align-items: center; color: #77748a; font-size: 11px; font-weight: 650; }
+.info { width: 17px; height: 17px; border: 1px solid #c9c5d8; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; color: #8b86a1; font-weight: 700; cursor: help; }
+.kpi-value { font-size: 25px; font-weight: 780; letter-spacing: -.8px; margin-top: 9px; color: #29263f; }
+.kpi-foot { font-size: 10px; color: #9692a4; margin-top: 3px; }
+
+/* ---- the yellow limits box ------------------------------------------------------------------------------- */
+.note { background: var(--yellow); border: 1px solid var(--yellow-line); border-radius: 12px; padding: 13px 17px; margin-bottom: 10px; display: flex; gap: 13px; align-items: flex-start; }
+.note-icon { width: 25px; height: 25px; border-radius: 8px; background: #f8eab9; color: #94721c; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+.note h3 { margin: 0 0 5px; padding: 0; font-size: 12px; color: #68531b; }
+.note ul { margin: 0; padding-left: 17px; display: grid; gap: 4px; color: #76652f; font-size: 11px; }
+
+/* ---- column chart ----------------------------------------------------------------------------------------- */
+.chart-area { height: 236px; position: relative; }
+.plot { position: absolute; left: 38px; right: 8px; top: 20px; bottom: 30px; }
+.gl { position: absolute; left: 0; right: 0; height: 1px; background: #efedf5; }
+.yl { position: absolute; left: -38px; width: 32px; text-align: right; transform: translateY(-50%); font-size: 9px; color: #aaa6b5; }
+.bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 10px; padding: 0 6px; }
+.bar { z-index: 1; flex: 1; max-width: 38px; min-width: 10px; background: linear-gradient(180deg, #9b8be9, #6552c2); border-radius: 5px 5px 2px 2px; position: relative; transition: .2s; }
+.bar:hover { filter: brightness(1.08); }
+.bar:after { content: attr(data-v); position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #8b86a0; white-space: nowrap; }
+.month { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #9995a8; }
+
+/* ---- donut ------------------------------------------------------------------------------------------------ */
+.donut-layout { display: flex; align-items: center; gap: 25px; min-height: 218px; padding: 5px 5px 0; }
+.donut { width: 174px; height: 174px; border-radius: 50%; position: relative; flex-shrink: 0; }
+.donut:after { content: ""; position: absolute; inset: 37px; background: #fff; border-radius: 50%; }
+.donut-center { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; text-align: center; font-size: 10px; color: #8a869b; }
+.donut-center strong { font-size: 18px; color: #302b4d; }
+.legend { display: grid; gap: 8px; flex: 1; min-width: 0; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: #656176; }
+.legend-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.legend-row b { margin-left: auto; color: #3e3a55; white-space: nowrap; }
+.swatch { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+
+/* ---- dot plot --------------------------------------------------------------------------------------------- */
+.card .plot-intro { font-size: 11px; color: #8c889c; margin: 0 0 10px; line-height: 1.5; }
+.dot-plot { padding: 4px 5px 0; }
+.plot-head, .plot-row { display: grid; grid-template-columns: 200px 1fr 190px; gap: 12px; align-items: center; }
+.plot-head { color: #9995a8; font-size: 10px; padding: 0 0 7px; border-bottom: 1px solid #f0eef5; }
+.plot-row { min-height: 44px; border-bottom: 1px solid #f5f4f8; }
+.plot-label { font-size: 11px; color: #565269; }
+.plot-n { font-size: 10px; color: #9692a4; text-align: right; line-height: 1.4; }
+.plot-n b { display: block; color: #3e3a55; font-size: 11px; }
+.track { height: 18px; position: relative; border-radius: 10px;
+    background: linear-gradient(to right, transparent 0%, transparent 24.8%, #f3f1f8 25%, #f3f1f8 25.2%, transparent 25.3%, transparent 49.8%, #f3f1f8 50%, #f3f1f8 50.2%, transparent 50.3%, transparent 74.8%, #f3f1f8 75%, #f3f1f8 75.2%, transparent 75.3%); }
+.plot-small { font-size: 10px; color: #9692a4; font-style: italic; line-height: 18px; }
+.ci { position: absolute; top: 8px; height: 2px; background: #aaa0dc; border-radius: 2px; }
+.ci:before, .ci:after { content: ""; position: absolute; width: 2px; height: 8px; top: -3px; background: #aaa0dc; }
+.ci:before { left: 0; } .ci:after { right: 0; }
+.dot { position: absolute; top: 3px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: #6250bd; box-shadow: 0 0 0 1px #6250bd; transform: translateX(-50%); }
+.dot.direct { background: #269b8c; box-shadow: 0 0 0 1px #269b8c; }
+.axis { display: flex; justify-content: space-between; margin: 5px 202px 0 212px; color: #aaa6b5; font-size: 9px; }
+.card .plot-note { font-size: 10px; color: #8c889c; margin: 12px 0 0; line-height: 1.5; }
+
+/* ---- html tables ------------------------------------------------------------------------------------------ */
+.table-wrap { overflow: auto; }
+.table-wrap table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.table-wrap th { text-align: left; color: #9995a8; font-size: 10px; font-weight: 650; padding: 10px 12px; border-bottom: 1px solid #efedf4; background: transparent; }
+.table-wrap td { padding: 12px; font-size: 11px; color: #555168; border-bottom: 1px solid #f3f1f6; }
+.table-wrap td:first-child { font-weight: 650; color: #3e3a55; }
+.table-wrap th.num, .table-wrap td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- small screens ---------------------------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid-two { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+    .plot-head, .plot-row { grid-template-columns: 110px 1fr 90px; gap: 6px; }
+    .axis { margin-left: 122px; margin-right: 96px; }
+    .note ul { display: block; }
+    .donut-layout { flex-wrap: wrap; }
+}

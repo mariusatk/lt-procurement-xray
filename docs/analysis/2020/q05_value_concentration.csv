@@ -1,0 +1,5 @@
+group,n_tenders,value_eur,pct_of_known_value
+10 largest tenders,10,955298152,33.1
+largest 1% of tenders,31,1346226889,46.7
+largest 10% of tenders,319,2261489388,78.5
+all other tenders (without the 10 largest),3183,1926691809,66.9

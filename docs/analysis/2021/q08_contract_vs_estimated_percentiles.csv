@@ -1,0 +1,6 @@
+percentile,contract_value_as_pct_of_estimate
+10th,38.3
+25th,76.1
+median,99.5
+75th,100.0
+90th,100.0

@@ -1,0 +1,9 @@
+measure,status,n_tenders,pct_of_tenders
+value_status,ok,3212,70.5
+value_status,no_award,1221,26.8
+value_status,missing_value,105,2.3
+value_status,non_eur_only,16,0.4
+value_status,partial,5,0.1
+bids_status,no_electronic_data,2606,57.2
+bids_status,all_lots,1370,30.1
+bids_status,some_lots,583,12.8

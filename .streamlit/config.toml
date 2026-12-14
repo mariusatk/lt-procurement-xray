@@ -1,0 +1,28 @@
+# Streamlit settings for this project.
+
+[browser]
+# gatherUsageStats = false: no usage statistics are sent and the e-mail prompt does not appear.
+gatherUsageStats = false
+
+[client]
+# "viewer": hides the developer menu entries (Deploy, Record a screencast ...), which are English-only.
+toolbarMode = "viewer"
+# "none": visitors see generic error messages only (no file paths or stack traces); the full text stays in the server log.
+# The option exists in the installed Streamlit 1.68 (checked with: streamlit config show).
+showErrorDetails = "none"
+
+# Look of the app (colours of docs/design/mockup_overview.html): light grey-violet content, dark violet sidebar.
+[theme]
+base = "light"
+primaryColor = "#5140a8"
+backgroundColor = "#f6f6fa"
+secondaryBackgroundColor = "#f0edff"
+textColor = "#25233a"
+baseRadius = "large"
+font = "sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#211b3c"
+secondaryBackgroundColor = "#30284f"
+textColor = "#c9c5d8"
+primaryColor = "#9b8cff"

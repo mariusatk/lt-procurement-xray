@@ -1,0 +1,46 @@
+cpv_division,cpv_code,name_lt,name_en
+03,03000000-1,"Žemės ūkio, ūkininkavimo, žvejybos, miškininkystės ir susiję produktai","Agricultural, farming, fishing, forestry and related products"
+09,09000000-3,"Naftos produktai, kuras, elektra ir kiti energijos šaltiniai","Petroleum products, fuel, electricity and other sources of energy"
+14,14000000-1,"Kasyba, pagrindiniai metalai ir susiję produktai","Mining, basic metals and related products"
+15,15000000-8,"Maistas, gėrimai, tabakas ir susiję produktai","Food, beverages, tobacco and related products"
+16,16000000-5,Žemės ūkio mašinos,Agricultural machinery
+18,18000000-9,"Drabužiai, avalynė, lagaminai ir jų priedai","Clothing, footwear, luggage articles and accessories"
+19,19000000-6,"Odos ir tekstilės gaminiai, plastiko ir gumos reikmenys","Leather and textile fabrics, plastic and rubber materials"
+22,22000000-0,Spaudiniai ir susiję produktai,Printed matter and related products
+24,24000000-4,Chemijos produktai,Chemical products
+30,30000000-9,"Biuro ir skaičiavimo mašinos, įrenginiai ir reikmenys, išskyrus baldus ir programinės įrangos paketus","Office and computing machinery, equipment and supplies except furniture and software packages"
+31,31000000-6,"Elektrinės mašinos, aparatai, įranga ir reikmenys. Apšvietimas","Electrical machinery, apparatus, equipment and consumables; lighting"
+32,32000000-3,"Radijo, televizijos, komunikacijų, telekomunikacijų ir susijusi įranga","Radio, television, communication, telecommunication and related equipment"
+33,33000000-0,"Medicinos įranga, farmacijos ir asmens higienos produktai","Medical equipments, pharmaceuticals and personal care products"
+34,34000000-7,Transporto įranga ir pagalbiniai transportavimo gaminiai,Transport equipment and auxiliary products to transportation
+35,35000000-4,"Apsaugos, gaisrų gesinimo, policijos ir gynybos įrenginiai","Security, fire-fighting, police and defence equipment"
+37,37000000-8,"Muzikos instrumentai, sporto prekės, žaidimai, žaislai, rankdarbiai, meno kūriniai ir jų priedai","Musical instruments, sport goods, games, toys, handicraft, art materials and accessories"
+38,38000000-5,"Laboratorinė, optinė ir precizinė įranga (išskyrus akinius)","Laboratory, optical and precision equipments (excl. glasses)"
+39,39000000-2,"Baldai (įskaitant biuro baldus), dekoratyviniai patalpų objektai, buitiniai prietaisai (išskyrus apšvietimo) ir valikliai","Furniture (incl. office furniture), furnishings, domestic appliances (excl. lighting) and cleaning products"
+41,41000000-9,Surinktas ir išvalytas,Collected and purified water
+42,42000000-6,Pramoninės mašinos,Industrial machinery
+43,43000000-3,"Kasybos, karjerų eksploatavimo ir statybos mašinos bei įrenginiai","Machinery for mining, quarrying, construction equipment"
+44,44000000-0,Statybinės konstrukcijos ir medžiagos; pagalbiniai statybos gaminiai (išskyrus elektros prietaisus),Construction structures and materials; auxiliary products to construction (except electric apparatus)
+45,45000000-7,Statybos darbai,Construction work
+48,48000000-8,Programinės įrangos paketai ir informacinės sistemos,Software package and information systems
+50,50000000-5,Remonto ir priežiūros paslaugos,Repair and maintenance services
+51,51000000-9,Montavimo paslaugos (išskyrus programinės įrangos),Installation services (except software)
+55,55000000-0,"Viešbučių, restoranų ir mažmeninės prekybos paslaugos","Hotel, restaurant and retail trade services"
+60,60000000-8,Transporto paslaugos (išskyrus atliekų išvežimo transportą),Transport services (excl. Waste transport)
+63,63000000-9,Papildomosios ir pagalbinės transporto paslaugos; kelionių agentūrų paslaugos,Supporting and auxiliary transport services; travel agencies services
+64,64000000-6,Pašto ir telekomunikacijų paslaugos,Postal and telecommunications services
+65,65000000-3,Komunalinės paslaugos,Public utilities
+66,66000000-0,Finansinės ir draudimo paslaugos,Financial and insurance services
+70,70000000-1,Nekilnojamojo turto paslaugos,Real estate services
+71,71000000-8,"Architektūros, statybų, inžinerijos ir inspektavimo paslaugos","Architectural, construction, engineering and inspection services"
+72,72000000-5,"IT paslaugos: konsultavimas, programinės įrangos kūrimas, internetas ir aptarnavimo paslaugos","IT services: consulting, software development, Internet and support"
+73,73000000-2,Mokslinių tyrimų ir taikomosios veiklos paslaugos bei su jomis susijusios konsultacinės paslaugos,Research and development services and related consultancy services
+75,75000000-6,"Administravimo, gynybos ir socialinės apsaugos paslaugos","Administration, defence and social security services"
+76,76000000-3,"Paslaugos, susijusios su naftos ir dujų pramone",Services related to the oil and gas industry
+77,77000000-0,"Žemės ūkio, miškininkystės, sodininkystės, akvakultūros ir bitininkystės paslaugos","Agricultural, forestry, horticultural, aquacultural and apicultural services"
+79,79000000-4,"Verslo paslaugos: teisinės, rinkodaros, konsultavimo, įdarbinimo, spausdinimo ir apsaugos","Business services: law, marketing, consulting, recruitment, printing and security"
+80,80000000-4,Švietimo ir mokymo paslaugos,Education and training services
+85,85000000-9,Sveikatos priežiūros ir socialinio darbo paslaugos,Health and social work services
+90,90000000-7,"Nuotekų ir atliekų šalinimo paslaugos, valymo ir aplinkosaugos paslaugos","Sewage, refuse, cleaning and environmental services"
+92,92000000-1,"Poilsio, kultūros ir sporto paslaugos","Recreational, cultural and sporting services"
+98,98000000-3,"Kitos bendruomeninės, socialinės ir asmeninės aptarnavimo paslaugos","Other community, social and personal services"

@@ -1,0 +1,4 @@
+# What the app needs to RUN (this is the file that Streamlit Community Cloud installs).
+# Same versions as the ones the app was tested with. numpy comes with pandas.
+streamlit==1.68.0
+pandas==3.1.2

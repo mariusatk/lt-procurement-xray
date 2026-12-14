@@ -1,0 +1,7 @@
+size_class,n_tenders,value_eur,pct_of_tenders,pct_of_known_value
+< 10 thousand,143,701378,4.1,0.0
+10 thousand - 100 thousand,1079,55690199,31.0,1.2
+100 thousand - 1 million,1744,585164654,50.1,12.8
+1 - 10 million,450,1256994160,12.9,27.4
+10 - 100 million,53,1168906517,1.5,25.5
+>= 100 million,10,1512608387,0.3,33.0

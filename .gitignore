@@ -1,0 +1,13 @@
+data/raw/
+data/processed/
+data/unpacked/
+.venv/
+__pycache__/
+
+# Files in docs/anomalies that list tender ids (flagged tenders and the manual-review sample). Local only; the scripts
+# regenerate them (see the README, "Files that stay local"). The generated .md documents there carry counts only and stay in git.
+docs/anomalies/flagged_audit.csv
+docs/anomalies/manual_review_sample.csv
+docs/anomalies/manual_review_sheet.csv
+docs/anomalies/manual_review_sheet_original.csv
+docs/anomalies/manual_review_facts.csv

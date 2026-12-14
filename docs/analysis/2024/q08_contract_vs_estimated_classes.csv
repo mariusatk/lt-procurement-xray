@@ -1,0 +1,6 @@
+contract_vs_estimated_value,n_tenders,pct_of_tenders
+below 50% of the estimate,103,8.4
+50% to below 100% of the estimate,264,21.7
+identical to the estimate,559,45.9
+above 100% up to 200% of the estimate,156,12.8
+above 200% of the estimate,137,11.2

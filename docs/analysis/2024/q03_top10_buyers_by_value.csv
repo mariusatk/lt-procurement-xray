@@ -1,0 +1,11 @@
+rank,buyer_id,buyer_name,n_tenders,pct_of_tenders,n_with_value,pct_with_value,value_eur,pct_of_known_value,note
+1,3e66ccf8-5f96-4648-9a69-1c22e4696384,Viešoji įstaiga Kauno miesto greitosios medicinos pagalbos stotis,3,0.1,3,100.0,1076750000,17.2,
+2,acae4d82-3952-4dcb-ba1d-a4dd492b751e,Gynybos resursų agentūra prie Krašto apsaugos ministerijos,79,1.6,51,64.6,774249201,12.4,
+3,3823dcd8-15c7-4ce2-a3cc-1c88c00270a0,VšĮ Vilniaus universiteto ligoninė Santaros klinikos,325,6.8,209,64.3,698034810,11.1,
+4,73230357-0a24-4213-a581-20d32d1cf263,"AB ""Lietuvos geležinkeliai""",214,4.5,156,72.9,318218096,5.1,
+5,8e410463-5d93-43be-93a5-4447f64ce319,Lietuvos automobilių kelių direkcija prie Susisiekimo ministerijos,21,0.4,21,100.0,265368313,4.2,
+6,ab8a85fd-2033-4021-892c-7dedd86d0180,AB „Klaipėdos nafta“,12,0.2,9,75.0,228045146,3.6,
+7,8ba1bc85-5970-422e-92ea-f54a791841df,Viešoji įstaiga CPO LT,222,4.6,97,43.7,205552945,3.3,
+8,57f5f2f2-d13b-409d-a78d-65a41b07b122,UAB „Ignitis grupės paslaugų centras“,122,2.5,86,70.5,178556583,2.9,
+9,7e27c48a-6667-46d3-bd75-04417783a26e,Valstybinio socialinio draudimo fondo valdyba prie Socialinės apsaugos ir darbo ministerijos,23,0.5,15,65.2,159500654,2.5,
+10,53284822-2077-4476-b1d6-e7d4aad5e815,Valstybės įmonė Ignalinos atominė elektrinė,64,1.3,41,64.1,139923441,2.2,

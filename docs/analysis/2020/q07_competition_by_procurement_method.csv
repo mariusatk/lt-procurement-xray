@@ -1,0 +1,5 @@
+procurement_method,n_tenders,pct_with_bid_data,n_with_bid_data,n_single_bid,pct_single_bid,range_low,range_high,pct_any_single_bid_lot,median_total_bids,note
+open,3637,42.1,1532,413,27.0,24.8,29.2,37.2,3.0,
+direct,401,38.7,155,125,80.6,73.7,86.1,81.3,1.0,
+selective,324,27.2,88,27,30.7,22.0,41.0,33.0,3.0,
+(missing in source),30,10.0,3,1,33.3,6.1,79.2,33.3,3.0,n < 30 with bid data

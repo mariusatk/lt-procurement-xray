@@ -1,0 +1,11 @@
+rank,buyer_id,buyer_name,n_tenders,pct_of_tenders,n_with_value,pct_with_value,value_eur,pct_of_known_value,note
+1,327adf51-a3bf-4bde-85e3-d40efd29034d,Lietuvos sveikatos mokslų universiteto ligoninė Kauno klinikos,387,8.1,264,68.2,102268927,1.6,
+2,3823dcd8-15c7-4ce2-a3cc-1c88c00270a0,VšĮ Vilniaus universiteto ligoninė Santaros klinikos,325,6.8,209,64.3,698034810,11.1,
+3,8ba1bc85-5970-422e-92ea-f54a791841df,Viešoji įstaiga CPO LT,222,4.6,97,43.7,205552945,3.3,
+4,73230357-0a24-4213-a581-20d32d1cf263,"AB ""Lietuvos geležinkeliai""",214,4.5,156,72.9,318218096,5.1,
+5,d54cb4cc-561d-443a-a492-e293fdaf6a69,AB „Kelių priežiūra“,126,2.6,70,55.6,33355275,0.5,
+6,57f5f2f2-d13b-409d-a78d-65a41b07b122,UAB „Ignitis grupės paslaugų centras“,122,2.5,86,70.5,178556583,2.9,
+7,aa332ec5-25d1-4a77-ab42-ad8b27eb3d4d,AB Via Lietuva,90,1.9,57,63.3,80024295,1.3,
+8,acae4d82-3952-4dcb-ba1d-a4dd492b751e,Gynybos resursų agentūra prie Krašto apsaugos ministerijos,79,1.6,51,64.6,774249201,12.4,
+9,23776609-485c-4932-b868-db64418b2c08,VšĮ Respublikinė Vilniaus universitetinė ligoninė,79,1.6,52,65.8,22662984,0.4,
+10,7378e783-c854-486b-a0ae-252f6d5af292,Valstybės įmonė Valstybinių miškų urėdija,77,1.6,60,77.9,117336144,1.9,
