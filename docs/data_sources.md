@@ -7,6 +7,7 @@ How the numbers are computed, in plain words: [methodology.md](methodology.md). 
 Reading guide: the sections up to "CPV division names" were written in Phases 1-2 for the year **2023**, so their
 figures are 2023 figures and their file paths (`data/processed/tender_cpv.csv`, ...) are now
 `data/processed/<year>/...`. The sections "Several years: ..." (multi-year steps 1-5) cover 2020-2024.
+The folders `data/raw` and `data/processed` exist only in the local copy of the project, not in the public repository.
 
 ## Datasets used
 
@@ -526,7 +527,7 @@ The `clean_*.py` scripts now take `--year` (one or more) and, without it, run fo
 
 ## Notes
 
-- Raw files stay in `data/raw` and are never edited by hand.
+- Raw files stay in `data/raw` (a folder that exists only in the local copy of the project) and are never edited by hand.
 - README must credit the source and license.
 - Not yet covered anywhere in these notes: the text of `tender_title` / `tender_description` (possible personal data) was
   not read or checked; supplier data is not loaded.

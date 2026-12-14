@@ -63,10 +63,11 @@ def test_bar_heights_are_relative_to_the_scale_top():
     assert "height:50.00%" in chart and "height:100.00%" in chart       # 250 and 500 on a 0-500 scale
 
 
-def test_donut_shares_make_a_full_circle_and_names_are_escaped():
-    chart = w.donut([("A <i>", 60.0), ("B", 40.0)], "100 %", "x", "t", "s", "f")
-    assert "#5745b4 0.000% 60.000%" in chart and "#31a99a 60.000% 100.000%" in chart
-    assert "<i>" not in chart.replace('<i class="swatch"', "")
+def test_share_bars_show_full_names_escaped_and_length_equals_share():
+    chart = w.share_bars([("A <i> very long division name that must not be cut", 60.0), ("Other", 40.0)], "t", "s", "f")
+    assert "very long division name that must not be cut" in chart and "…" not in chart
+    assert "width:60.00%" in chart and "hfill rest" in chart            # the last row is the grey "other" row
+    assert "<i>" not in chart.replace('<i class="hfill', "")
 
 
 def test_dot_plot_marks_small_groups_without_a_dot():
@@ -88,3 +89,17 @@ def test_format_numbers_leaves_text_in_a_number_column_alone():
     table = pd.DataFrame({"n_high": ["<3", "14"], "n_scored": ["3 029", "120"]})
     shown = formatting.format_numbers(table)
     assert shown["n_high"].tolist() == ["<3", "14"] and shown["n_scored"].tolist() == ["3 029", "120"]
+
+
+def test_log_position_is_logarithmic_and_box_plot_escapes_text():
+    assert w.log_position(1_000, 1_000, 1_000_000) == 0.0 and w.log_position(1_000_000, 1_000, 1_000_000) == 100.0
+    assert abs(w.log_position(31_622.7766, 1_000, 1_000_000) - 50.0) < 0.01          # the middle of 3 decades
+    row = {"label": "A <b>", "n_text": "n = 40", "value_text": "10 000", "p10": 2_000, "q1": 5_000, "median": 10_000,
+           "q3": 40_000, "p90": 200_000}
+    chart = w.box_plot([row], {3: "1 tūkst.", 4: "10 tūkst.", 5: "100 tūkst.", 6: "1 mln."}, ("a", "b", "c"), "t", "s", "n")
+    assert "A &lt;b&gt;" in chart and "<b>10 000</b>" in chart and "bx-med" in chart
+
+
+def test_count_bars_scale_to_the_largest_count_and_skip_hidden_bins():
+    chart = w.count_bars([("a", 50, "50"), ("b", 25, "25"), ("c", None, "<3")], "t", "s", "f")
+    assert "width:100.00%" in chart and "width:50.00%" in chart and "width:0.00%" in chart and "&lt;3" in chart

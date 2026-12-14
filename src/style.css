@@ -4,7 +4,7 @@
    The text above the menu ("MENIU") is added by app.py (inject_css) so that all words stay in ui_texts.py. */
 
 :root {
-    --violet: #5140a8; --violet2: #7564d8; --violet-soft: #f0edff; --ink: #25233a; --muted: #77758b;
+    --violet: #5140a8; --violet2: #7564d8; --violet-soft: #f0edff; --ink: #25233a; --muted: #5f5b75;
     --line: #eceaf3; --bg: #f6f6fa; --teal: #269b8c; --yellow: #fff8df; --yellow-line: #f1df9c;
     --card-shadow: 0 5px 22px rgba(37, 28, 82, .055);
 }
@@ -15,24 +15,15 @@
 [data-testid="stHeader"] { background: transparent; }
 [data-testid="stHeader"], [data-testid="stToolbar"] { pointer-events: none; }
 [data-testid="stHeader"] button, [data-testid="stHeader"] a { pointer-events: auto; }
-[data-testid="stMainBlockContainer"], .block-container { padding: 0 2rem 2rem 2rem; max-width: 1560px; }
+[data-testid="stMainBlockContainer"], .block-container { padding: 3.2rem 2rem 2rem 2rem; max-width: 1560px; }
 html, body, [data-testid="stApp"] { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
-
-/* ---- top bar: year selector on the right ---------------------------------------------------------------- */
-.st-key-topbar {
-    width: calc(100% + 4rem); background: #fff; border-bottom: 1px solid var(--line); margin: 0 -2rem 1.2rem -2rem;
-    padding: .55rem 4rem .55rem 2rem; min-height: 66px; display: flex; align-items: center;
-}
-.st-key-topbar > div { width: 100%; }
-.topbar-label { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
-.st-key-topbar [data-baseweb="select"] > div { background: #fff; border: 1px solid var(--line); border-radius: 9px; font-weight: 650; }
 
 /* ---- sidebar --------------------------------------------------------------------------------------------- */
 [data-testid="stSidebar"] { width: 262px !important; min-width: 262px !important; }
 [data-testid="stSidebarHeader"] { padding: 1.2rem 1rem .6rem 1rem; height: auto; }
 [data-testid="stSidebarHeader"] img, [data-testid="stLogo"] { height: 3.6rem; max-width: none; }
 [data-testid="stSidebarNav"]::before {
-    display: block; color: #8e87aa; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: .4rem .9rem .6rem .9rem;
+    display: block; color: #8e87aa; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; padding: .4rem .9rem .6rem .9rem;
 }
 [data-testid="stSidebarNav"] a { border-radius: 10px; padding: .45rem .75rem; color: #c9c5d8; transition: .18s; }
 [data-testid="stSidebarNav"] a:hover { background: #30284f; color: #fff; }
@@ -40,13 +31,13 @@ html, body, [data-testid="stApp"] { font-family: Inter, "Segoe UI", system-ui, s
     background: linear-gradient(100deg, #6251bd, #5140a8); color: #fff; box-shadow: 0 6px 15px #17112d;
 }
 [data-testid="stSidebarNav"] a[aria-current="page"] * { color: #fff; }
-[data-testid="stSidebarUserContent"] { border-top: 1px solid #393251; margin-top: .6rem; color: #a8a2bd; font-size: 11px; line-height: 1.6; }
+[data-testid="stSidebarUserContent"] { border-top: 1px solid #393251; margin-top: .6rem; color: #a8a2bd; font-size: 12px; line-height: 1.6; }
 
 /* ---- breadcrumb line ------------------------------------------------------------------------------------- */
 .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
 .breadcrumb { font-size: 12px; color: var(--muted); }
 .breadcrumb b { color: #4d4770; font-weight: 650; }
-.updated { font-size: 11px; color: #89869a; }
+.updated { font-size: 12px; color: #5f5b75; }
 
 /* ---- hero banner ----------------------------------------------------------------------------------------- */
 .hero {
@@ -71,8 +62,8 @@ html, body, [data-testid="stApp"] { font-family: Inter, "Segoe UI", system-ui, s
 .panel { padding: 17px 19px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; gap: 10px; flex-wrap: wrap; }
 .panel h2 { font-size: 14px; margin: 0; padding: 0; font-weight: 740; letter-spacing: -.15px; color: var(--ink); }
-.subtle { font-size: 10px; color: #9995a8; }
-.coverage { font-size: 10px; color: #9692a4; border-top: 1px solid #f0eef5; padding-top: 9px; margin-top: 7px; line-height: 1.5; }
+.subtle { font-size: 12px; color: #5f5b75; }
+.coverage { font-size: 12px; color: #5f5b75; border-top: 1px solid #f0eef5; padding-top: 9px; margin-top: 7px; line-height: 1.5; }
 .wide { margin-bottom: 15px; }
 .grid-two { display: grid; grid-template-columns: 1.12fr .88fr; gap: 15px; margin-bottom: 8px; }
 div[data-testid="stVerticalBlockBorderWrapper"] { background: #fff; border-radius: 13px; box-shadow: var(--card-shadow); border-color: #eeecf4; }
@@ -80,65 +71,71 @@ div[data-testid="stVerticalBlockBorderWrapper"] { background: #fff; border-radiu
 /* ---- KPI cards ------------------------------------------------------------------------------------------- */
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 6px 0 16px 0; }
 .kpi { padding: 16px 18px; min-height: 105px; }
-.kpi-top { display: flex; justify-content: space-between; align-items: center; color: #77748a; font-size: 11px; font-weight: 650; }
-.info { width: 17px; height: 17px; border: 1px solid #c9c5d8; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; color: #8b86a1; font-weight: 700; cursor: help; }
+.kpi-top { display: flex; justify-content: space-between; align-items: center; color: #5f5b75; font-size: 12px; font-weight: 650; }
+.info { width: 17px; height: 17px; border: 1px solid #c9c5d8; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; color: #5f5b75; font-weight: 700; cursor: help; }
 .kpi-value { font-size: 25px; font-weight: 780; letter-spacing: -.8px; margin-top: 9px; color: #29263f; }
-.kpi-foot { font-size: 10px; color: #9692a4; margin-top: 3px; }
+.kpi-foot { font-size: 12px; color: #5f5b75; margin-top: 3px; }
 
 /* ---- the yellow limits box ------------------------------------------------------------------------------- */
 .note { background: var(--yellow); border: 1px solid var(--yellow-line); border-radius: 12px; padding: 13px 17px; margin-bottom: 10px; display: flex; gap: 13px; align-items: flex-start; }
 .note-icon { width: 25px; height: 25px; border-radius: 8px; background: #f8eab9; color: #94721c; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
 .note h3 { margin: 0 0 5px; padding: 0; font-size: 12px; color: #68531b; }
-.note ul { margin: 0; padding-left: 17px; display: grid; gap: 4px; color: #76652f; font-size: 11px; }
+.note ul { margin: 0; padding-left: 17px; display: grid; gap: 4px; color: #76652f; font-size: 12px; }
 
 /* ---- column chart ----------------------------------------------------------------------------------------- */
 .chart-area { height: 236px; position: relative; }
 .plot { position: absolute; left: 38px; right: 8px; top: 20px; bottom: 30px; }
 .gl { position: absolute; left: 0; right: 0; height: 1px; background: #efedf5; }
-.yl { position: absolute; left: -38px; width: 32px; text-align: right; transform: translateY(-50%); font-size: 9px; color: #aaa6b5; }
+.yl { position: absolute; left: -38px; width: 32px; text-align: right; transform: translateY(-50%); font-size: 13px; color: #5f5b75; }
 .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 10px; padding: 0 6px; }
 .bar { z-index: 1; flex: 1; max-width: 38px; min-width: 10px; background: linear-gradient(180deg, #9b8be9, #6552c2); border-radius: 5px 5px 2px 2px; position: relative; transition: .2s; }
 .bar:hover { filter: brightness(1.08); }
-.bar:after { content: attr(data-v); position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #8b86a0; white-space: nowrap; }
-.month { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #9995a8; }
+.bar:after { content: attr(data-v); position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #5f5b75; white-space: nowrap; }
+.month { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #5f5b75; }
 
-/* ---- donut ------------------------------------------------------------------------------------------------ */
-.donut-layout { display: flex; align-items: center; gap: 25px; min-height: 218px; padding: 5px 5px 0; }
-.donut { width: 174px; height: 174px; border-radius: 50%; position: relative; flex-shrink: 0; }
-.donut:after { content: ""; position: absolute; inset: 37px; background: #fff; border-radius: 50%; }
-.donut-center { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; text-align: center; font-size: 10px; color: #8a869b; }
-.donut-center strong { font-size: 18px; color: #302b4d; }
-.legend { display: grid; gap: 8px; flex: 1; min-width: 0; }
-.legend-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: #656176; }
-.legend-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.legend-row b { margin-left: auto; color: #3e3a55; white-space: nowrap; }
-.swatch { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+/* ---- horizontal share bars (known value by CPV division) ------------------------------------------------- */
+.hbars { display: grid; gap: 13px; padding: 4px 2px 6px; }
+.hlabel { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #3e3a55; line-height: 1.35; margin-bottom: 4px; }
+.hlabel b { white-space: nowrap; color: #25233a; }
+.htrack { height: 10px; background: #f0eef7; border-radius: 6px; overflow: hidden; }
+.hfill { display: block; height: 100%; background: linear-gradient(90deg, #8271d9, #5745b4); border-radius: 6px; }
+.hfill.rest { background: #b9b5c9; }
 
 /* ---- dot plot --------------------------------------------------------------------------------------------- */
-.card .plot-intro { font-size: 11px; color: #8c889c; margin: 0 0 10px; line-height: 1.5; }
+.card .plot-intro { font-size: 12px; color: #5f5b75; margin: 0 0 10px; line-height: 1.5; }
 .dot-plot { padding: 4px 5px 0; }
 .plot-head, .plot-row { display: grid; grid-template-columns: 200px 1fr 190px; gap: 12px; align-items: center; }
-.plot-head { color: #9995a8; font-size: 10px; padding: 0 0 7px; border-bottom: 1px solid #f0eef5; }
+.plot-head { color: #5f5b75; font-size: 12px; padding: 0 0 7px; border-bottom: 1px solid #f0eef5; }
 .plot-row { min-height: 44px; border-bottom: 1px solid #f5f4f8; }
-.plot-label { font-size: 11px; color: #565269; }
-.plot-n { font-size: 10px; color: #9692a4; text-align: right; line-height: 1.4; }
-.plot-n b { display: block; color: #3e3a55; font-size: 11px; }
+.plot-label { font-size: 12px; color: #565269; }
+.plot-n { font-size: 12px; color: #5f5b75; text-align: right; line-height: 1.4; }
+.plot-n b { display: block; color: #3e3a55; font-size: 12px; }
 .track { height: 18px; position: relative; border-radius: 10px;
     background: linear-gradient(to right, transparent 0%, transparent 24.8%, #f3f1f8 25%, #f3f1f8 25.2%, transparent 25.3%, transparent 49.8%, #f3f1f8 50%, #f3f1f8 50.2%, transparent 50.3%, transparent 74.8%, #f3f1f8 75%, #f3f1f8 75.2%, transparent 75.3%); }
-.plot-small { font-size: 10px; color: #9692a4; font-style: italic; line-height: 18px; }
+.plot-small { font-size: 12px; color: #5f5b75; font-style: italic; line-height: 18px; }
 .ci { position: absolute; top: 8px; height: 2px; background: #aaa0dc; border-radius: 2px; }
 .ci:before, .ci:after { content: ""; position: absolute; width: 2px; height: 8px; top: -3px; background: #aaa0dc; }
 .ci:before { left: 0; } .ci:after { right: 0; }
 .dot { position: absolute; top: 3px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: #6250bd; box-shadow: 0 0 0 1px #6250bd; transform: translateX(-50%); }
 .dot.direct { background: #269b8c; box-shadow: 0 0 0 1px #269b8c; }
-.axis { display: flex; justify-content: space-between; margin: 5px 202px 0 212px; color: #aaa6b5; font-size: 9px; }
-.card .plot-note { font-size: 10px; color: #8c889c; margin: 12px 0 0; line-height: 1.5; }
+.axis { display: flex; justify-content: space-between; margin: 5px 202px 0 212px; color: #5f5b75; font-size: 12px; }
+.card .plot-note { font-size: 12px; color: #5f5b75; margin: 12px 0 0; line-height: 1.5; }
+
+/* ---- box plot (value distribution): box = quartiles, line = median, whiskers = 10th-90th percentile --------- */
+.bx-box { position: absolute; top: 3px; height: 12px; background: #cfc6f6; border: 1px solid #6250bd; border-radius: 3px; box-sizing: border-box; }
+.bx-med { position: absolute; top: 1px; width: 3px; height: 16px; background: #3e2f9a; border-radius: 2px; transform: translateX(-50%); }
+
+/* the axis of a box plot: same left/right margins as the rows (label column 200 px, number column 190 px) */
+.axis-log { margin: 6px 202px 0 212px; height: 20px; }
+.axis-log-inner { position: relative; height: 100%; }
+.axis-log-inner span { position: absolute; transform: translateX(-50%); font-size: 12px; color: #5f5b75; white-space: nowrap; }
+@media (max-width: 720px) { .axis-log { margin-left: 122px; margin-right: 96px; } }
 
 /* ---- html tables ------------------------------------------------------------------------------------------ */
 .table-wrap { overflow: auto; }
 .table-wrap table { width: 100%; border-collapse: collapse; min-width: 560px; }
-.table-wrap th { text-align: left; color: #9995a8; font-size: 10px; font-weight: 650; padding: 10px 12px; border-bottom: 1px solid #efedf4; background: transparent; }
-.table-wrap td { padding: 12px; font-size: 11px; color: #555168; border-bottom: 1px solid #f3f1f6; }
+.table-wrap th { text-align: left; color: #5f5b75; font-size: 12px; font-weight: 650; padding: 10px 12px; border-bottom: 1px solid #efedf4; background: transparent; }
+.table-wrap td { padding: 12px; font-size: 12px; color: #555168; border-bottom: 1px solid #f3f1f6; }
 .table-wrap td:first-child { font-weight: 650; color: #3e3a55; }
 .table-wrap th.num, .table-wrap td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -151,5 +148,34 @@ div[data-testid="stVerticalBlockBorderWrapper"] { background: #fff; border-radiu
     .plot-head, .plot-row { grid-template-columns: 110px 1fr 90px; gap: 6px; }
     .axis { margin-left: 122px; margin-right: 96px; }
     .note ul { display: block; }
-    .donut-layout { flex-wrap: wrap; }
+    }
+
+/* ---- long menu names wrap instead of being cut off ("Prekių ir paslaugų grupės (CPV)") ---------------------- */
+[data-testid="stSidebarNav"] a span { white-space: normal; overflow: visible; text-overflow: clip; }
+/* inline code (file names) must not be smaller than 12 px */
+[data-testid="stMain"] code { font-size: 12px; }
+
+/* ---- accessibility: a visible focus outline for keyboard users, and text for screen readers ------------------ */
+*:focus-visible { outline: 3px solid #5140a8 !important; outline-offset: 2px !important; }
+[data-testid="stSidebar"] *:focus-visible { outline-color: #d6ceff !important; }
+/* Text only for screen readers (chart summaries): present for them, invisible on screen. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---- narrow screens: hints, no sideways page, a labelled menu button -------------------------------------------- */
+.scroll-hint, .limits-mobile { display: none; }
+.card, .table-wrap, [data-testid="stMarkdownContainer"] { min-width: 0; max-width: 100%; }
+[data-testid="stMarkdownContainer"] table { display: block; max-width: 100%; overflow-x: auto; }   /* tables in documents */
+[data-testid="stMarkdownContainer"] pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 768px) {
+    .scroll-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px 0; text-align: right; }
+    .limits-mobile { display: block; font-size: 13px; color: #76652f; background: var(--yellow); border: 1px solid var(--yellow-line);
+        border-radius: 10px; padding: 9px 12px; margin: 0 0 12px 0; line-height: 1.45; }
+    /* A dark header so the white logo is readable, and the menu button says "MENIU" next to its arrow. */
+    [data-testid="stHeader"] { background: #211b3c; }
+    [data-testid="stExpandSidebarButton"] { width: auto; padding: 0 10px; color: #fff; }
+    [data-testid="stExpandSidebarButton"]::after { font-size: 13px; font-weight: 700; letter-spacing: 1px; margin-left: 4px; }
+    [data-testid="stMainMenuButton"], [data-testid="stMainMenuButton"] * { color: #fff; }
+    .bars { gap: 4px; padding: 0 2px; }
+    [data-testid="stHeader"] *:focus-visible { outline-color: #d6ceff !important; }
+    [data-testid="stMainBlockContainer"], .block-container { padding: 4rem 1rem 2rem 1rem; }
 }

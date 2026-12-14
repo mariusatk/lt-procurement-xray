@@ -2,6 +2,8 @@
 
 **Live demo: <https://lt-procurement-xray-muwx4umkaezdwyfrksta3e.streamlit.app/>** (the interface is in Lithuanian) · Source code: <https://github.com/mariusatk/lt-procurement-xray>
 
+> The demo runs on Streamlit Community Cloud's free tier: after a few hours without visitors it goes to sleep, so the first visit may need a few seconds (sometimes longer) to wake it up. The app then shows "Kraunama..." while it loads.
+
 A learning/portfolio project that analyzes Lithuanian public procurement data (OpenTender, OCDS format), years
 2020-2024. It describes what the data contains and how complete it is, and it looks for **statistical anomalies**.
 An anomaly is a pattern that differs from the rest of the data; it says nothing about the reasons behind it.
@@ -160,7 +162,7 @@ streamlit run src\app.py            # opens http://localhost:8501; stop with Ctr
 | `audit_flagged.py` | `public_money.db`, raw CSVs | `docs/anomalies/data_quality_audit.md`, `flagged_audit.csv`, table `value_anomaly_audit` | checks the flagged tenders for data-quality patterns |
 | `evaluate_anomalies.py` | `public_money.db` (read-only) | `docs/anomalies/` | how stable and how sensitive that method is |
 | `app.py` | `public_money.db` (read-only), `docs/*.md` (read-only) | nothing | interactive pages with a year selector |
-| `formatting.py`, `widgets_html.py` | - | - | helpers of the app (number style, HTML pieces); imported, not run |
+| `formatting.py`, `widgets_html.py`, `group_stats.py`, `view_state.py` | - | - | helpers of the app (number style, HTML pieces, group tables and CSV text, share-link parameters); imported, not run |
 
 Details of every rule and every check: [docs/data_sources.md](docs/data_sources.md) and
 [docs/methodology.md](docs/methodology.md).
@@ -271,7 +273,7 @@ not say why a value is unusual, and no result is a score.
 script into an interactive page, so there is no HTML or JavaScript in the project. Start it with
 `streamlit run src\app.py` (see the rebuild steps above; the database must exist first).
 
-**Year selector.** The top bar ("Ataskaitiniai metai", top right) has a year selector (2020-2024, default 2023). Every page, number and chart shows the
+**Year selector.** Under each page header, year pills ("Metai", 2020-2024, default 2023) select the year. Every page, number and chart shows the
 chosen year only. **A year flagged as lower coverage (2024) shows a warning at the top of every page** with its own
 coverage numbers next to those of the other years. CSV downloads carry the year in the file name (for example
 `pirkimai_2024.csv`).
@@ -312,10 +314,32 @@ closely as Streamlit allows (see "What differs from the mockup" below). Pages (c
    no anomaly rows, no z-scores, no bounds. Tender ids are in it (the search page lists them) but nothing says which are flagged.
    The cards show the exact totals for the chosen year(s), so a `<3` can be worked out from them by subtraction.
    Local full mode (`PUBLIC_MODE=0`) reads `data/processed/public_money.db`.
-6. **Metodika** (methodology) and 7. **Duomenų šaltiniai** (data sources) - the two project documents
+6. **Aprėptis ir kokybė** (coverage and quality) - for each year, CPV division and procurement method: how many tenders have
+   a contract value, an estimated value, bid data, a method and a category (n and share). Groups under 30 tenders show no share.
+7. **Vertės pasiskirstymas** (value distribution) - median, quartiles and the 10th-90th percentile range of known contract
+   values by CPV division (inside one category) or by category, a box plot and a histogram. One year at a time, no inflation
+   adjustment, no minimum or maximum shown.
+8. **Konkurencijos palyginimas** (competition comparison) - the single-bid share with its 95 % Wilson interval by CPV
+   division, by method and by year (2024 not compared; direct awards excluded unless switched on). Groups under 30 tenders
+   with bid data show "maža imtis".
+9. **Žodynėlis** (glossary) - plain-language explanations of the terms (CPV, median, quartiles, confidence interval, robust z-score,
+   statistical anomaly, coverage, `<3` and others). Each entry separates the official legal meaning (or says we do not examine
+   it) from how this app uses the word. Small "ⓘ" buttons next to key terms on the other pages open a short explanation and
+   link here.
+10. **Metodika** (methodology) and 11. **Duomenų šaltiniai** (data sources) - the two project documents
    [docs/methodology.md](docs/methodology.md) and [docs/data_sources.md](docs/data_sources.md), shown read-only (never
    edited by the app). The documents are **English only**; the page has a short Lithuanian summary and says so. Links
    to other files inside the documents are shown as plain text because they would not work in the app.
+
+**Starting points, share links and CSV exports.**
+- The overview has "Klausimai, nuo kurių galite pradėti": six buttons that open the right page with the year, division, method or
+  category already chosen. The numbers, coverage and limits stay visible on the target page.
+- **Share links:** the page, the year and the main filters are kept in the address (`?year=2022&direct=1` and similar), so a copied
+  link opens the same view. Only these choices are stored; nothing else (no search text, no buyer names, no ids). Unknown or
+  invalid values are ignored and the defaults are used. A "Dalintis šiuo vaizdu" button under each page shows the link.
+- **CSV exports** (pages 6-8): an aggregated download with `;` as separator, UTF-8 with BOM. The first lines give the page, date,
+  period, selected filters, n and coverage of the year, source and licence, method note, limits and the small-count rule;
+  the tables follow. No tender ids. In public mode counts below 3 are written `<3` and their share is left empty.
 
 The app shows only numbers from the database: no scores, no supplier names, no map. All visible texts are in one file,
 `src/ui_texts.py` (a dictionary per language; to add a language, copy the `"lt"` block and translate the values).
@@ -327,8 +351,8 @@ Lithuanian letters correctly). CPV divisions use their official Lithuanian names
 name is shown as its code only.
 
 **Code layout of the app.** `src/app.py` (pages and data loading), `src/ui_texts.py` (all visible words),
-`src/formatting.py` (number and empty-value style; no Streamlit, tested), `src/widgets_html.py` (cards, column chart,
-donut, dot plot and table as small HTML pieces; every text is escaped; tested), `src/style.css`.
+`src/formatting.py` (number and empty-value style; no Streamlit, tested), `src/group_stats.py` (group tables for pages 6-8 and the CSV text; no Streamlit, tested), `src/view_state.py` (reads and writes the share-link parameters safely; no Streamlit, tested), `src/widgets_html.py` (cards, column chart,
+share bars, dot plot and table as small HTML pieces; every text is escaped; tested), `src/style.css`.
 
 **What differs from the mockup.** The mockup has no language switch in the app: there is none, because only Lithuanian
 texts exist and a selector that changes nothing would be misleading (to add English, translate the `"lt"` block in
@@ -392,7 +416,7 @@ python src\rebuild_check.py         # the whole chain on the real raw files, in 
   the contract value rule (EUR only, largest per lot, then the sum, empty and never 0); the identical-value tolerance
   (0.005 EUR); the single-bid share and its Wilson interval; the robust z-score, the group rule (n >= 30, MAD > 0) and
   the 3.5 threshold; which years count as low coverage; the Lithuanian number style, "–" for empty values and
-  the HTML pieces of the app (escaping, bar heights, donut shares). The examples are written in the test files, so a test never
+  the HTML pieces of the app (escaping, bar heights, share bars). The examples are written in the test files, so a test never
   depends on `data/`.
 - **`src/rebuild_check.py`** copies `src/` and the raw archives `data/raw/<year>.csv.tar.gz` into a temporary folder,
   runs unpack, clean, build, anomalies and audit there, and compares the result with the expected numbers (2023: 4,854

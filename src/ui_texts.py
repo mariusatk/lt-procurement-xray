@@ -24,7 +24,7 @@ TEXTS = {
         "app.sidebar_title": "Viešųjų pirkimų rentgenas",
         "app.page_selector": "Puslapis",
         "app.missing_value_label": "(šaltinyje nenurodyta)",
-        "app.loading": "Kraunami duomenys...",
+        "app.loading": "Kraunama... pirmas atidarymas gali užtrukti kelias sekundes.",
         "app.about": ("Viešųjų pirkimų rentgenas: aprašomoji Lietuvos viešųjų pirkimų statistika, "
                       "{first}–{last} m. Mokomasis / portfolio projektas."),
         "widget.choose_options": "Pasirinkite...",
@@ -38,7 +38,10 @@ TEXTS = {
         "page.overview": "Apžvalga",
         "page.search": "Pirkimų paieška",
         "page.buyer": "Pirkėjo profilis",
-        "page.division": "CPV skyrius",
+        "page.division": "Prekių ir paslaugų grupės (CPV)",
+        "page.coverage": "Aprėptis ir kokybė",
+        "page.values": "Vertės pasiskirstymas",
+        "page.competition": "Konkurencijos palyginimas",
         "page.anomalies": "Statistiniai nuokrypiai",
 
         # ------------------------------------------------------------------ year selector and warning
@@ -70,18 +73,16 @@ TEXTS = {
         "col.year": "Metai",
 
         # ------------------------------------------------------------------ footer and sidebar limits
-        "footer": ("Duomenys: OpenTender Lietuva (pagrindiniai šaltiniai: TED ir nacionalinis portalas CVP IS), "
-                   "gauti per [Open Contracting Partnership duomenų registrą]({source_url}), {first}–{last} m. "
-                   "Licencija: [CC BY-NC-SA 4.0]({licence_url}) – privalomas šaltinio nurodymas, "
-                   "tik nekomercinis naudojimas, išvestiniai kūriniai – ta pačia licencija. "
-                   "CPV skyrių pavadinimai: oficialus CPV 2008 klasifikatorius (Reglamentas (EB) Nr. 213/2008), "
-                   "© Europos Sąjunga, [šaltinis]({cpv_url}). "
-                   "Duomenys pakeisti (atrinkti, išvalyti, apskaičiuoti rodikliai, nuokrypių suvestinės); aprašas – "
-                   "faile DATA_LICENSE.md. "
-                   "Lentelės yra aprašomoji statistika; jos nepaaiškina, kodėl reikšmė yra tokia. "
-                   "**Statistiniai nuokrypiai nėra įrodymas apie pažeidimą, klaidą ar neteisėtumą ir nėra susieti su jokiu "
-                   "konkrečiu pirkėju ar tiekėju.** "
-                   "Tai nekomercinis demonstracinis projektas."),
+        "footer": (
+            "**Šaltinis:** OpenTender Lietuva per [Open Contracting Partnership duomenų registrą]({source_url}), "
+            "{first}–{last} m.; CPV pavadinimai © Europos Sąjunga ([šaltinis]({cpv_url})).\n\n"
+            "**Licencija:** [CC BY-NC-SA 4.0]({licence_url}) · tik nekomercinis naudojimas · duomenys pakeisti "
+            "(žr. „Duomenų šaltiniai“).\n\n"
+            "**Nėra įrodymas apie pažeidimą:** statistiniai nuokrypiai nėra įrodymas apie pažeidimą, klaidą ar "
+            "neteisėtumą ir nėra susieti su jokiu konkrečiu pirkėju ar tiekėju. Lentelės yra aprašomoji statistika."),
+        "limits.mobile": ("Apribojimai: sutarties vertė žinoma ne visiems pirkimams, pasiūlymų duomenys – dar mažesnei "
+                          "daliai; rodomi vieni metai; grupės, turinčios mažiau nei {min_n} pirkimų, pažymimos kaip maža imtis."),
+        "table.scroll_hint": "← Lentelę galima slinkti į šoną →",
         "limits.sidebar_title": "Pagrindiniai apribojimai",
         "limits.sidebar_text": (
             "- Sutarties vertė žinoma tik daliai pirkimų (žr. Apžvalgą).\n"
@@ -132,14 +133,11 @@ TEXTS = {
         "monthly.title": "Pirkimai pagal įrašo mėnesį",
         "monthly.note": ("Pirkimų skaičius (n) pagal įrašo datos mėnesį. „Įrašo data“ – šaltinio data, "
                          "kurios reikšmė dokumentuose neaprašyta."),
-        "donut.title": "Žinoma sutarčių vertė pagal CPV skyrių",
-        "donut.note": ("Dalys skaičiuojamos tik iš {n} pirkimų su žinoma sutarties verte ({pct} visų pirkimų). "
-                       "Pirkimai be vertės neįtraukti, todėl diagrama rodo tik žinomą vertės dalį. "
+        "divbars.title": "Žinoma sutarčių vertė pagal CPV skyrių",
+        "divbars.note": ("Dalys skaičiuojamos tik iš {n} pirkimų su žinoma sutarties verte ({pct} visų pirkimų). "
+                       "Pirkimai be vertės neįtraukti, todėl diagrama rodo tik žinomą vertės dalį. Juostos ilgis – dalis nuo 100\u00a0%. "
                        "Rodoma {top} didžiausių skyrių, likusieji sudėti į „Kiti“."),
-        "donut.other": "Kiti skyriai ({n})",
-        "donut.tooltip_division": "CPV skyrius",
-        "donut.tooltip_value": "Žinoma vertė, EUR",
-        "donut.tooltip_share": "Žinomos vertės dalis",
+        "divbars.other": "Kiti skyriai ({n})",
         "comp.title": "Konkurencija: pirkimų su vienu pasiūlymu dalis",
         "comp.note": ("Aprašoma tik {n} pirkimų su elektroninių pasiūlymų duomenimis ({pct} visų pirkimų). "
                       "„Vienas pasiūlymas“ – kiekviena pirkimo dalis su duomenimis turi lygiai vieną elektroninį "
@@ -179,7 +177,14 @@ TEXTS = {
             "- „Įrašo data“ yra šaltinio data, kurios reikšmė dokumentuose neaprašyta; trukmės neskaičiuojamos.\n"
             "- Pirkimai aprašomi tik pagal pirkėją, CPV skyrių, pirkimo būdą ir kategoriją. "
             "Tiekėjų duomenų ir laisvo teksto (pavadinimų, aprašymų) nerodoma."),
-        "overview.coverage_title": "Duomenų aprėptis",
+        "overview.coverage_title": "Daugiau apie aprėptį",
+        "start.title": "Kur pradėti",
+        "start.journalist": ("**Žurnalistui:** **Pirkimų paieška** (filtrai ir CSV) ir **Pirkėjo profilis**. "
+                             "Skaičiai aprašo, o ne aiškina, todėl žiūrėkite ir apribojimus."),
+        "start.student": ("**Studentui:** **Metodika** aprašo, kaip skaičiuojami rodikliai; **Duomenų šaltiniai** – "
+                          "iš kur duomenys ir kokia jų aprėptis."),
+        "start.recruiter": ("**Rekrutuotojui:** **Statistiniai nuokrypiai** ir **Metodika** rodo, kaip analizė atlikta ir "
+                            "patikrinta; kodas ir testai – projekto GitHub saugykloje (nuoroda README)."),
         "overview.coverage_note": ("Ta pati aprėptis pagal grupes. Mažos aprėpties grupės negalima lyginti "
                                    "su didelės aprėpties grupe."),
         "overview.by_method": "**Pagal pirkimo būdą**",
@@ -192,6 +197,8 @@ TEXTS = {
                          "Paieškos pagal pirkimų pavadinimus ar aprašymus nėra: šiame laisvame tekste gali būti "
                          "asmens duomenų."),
         "search.filters": "**Filtrai**",
+        "search.limits_note": ("**Apribojimai:** sutarties vertė žinoma ne visiems pirkimams, pasiūlymų duomenys – dar "
+                               "mažesnei daliai; rodomi vieni pasirinkti metai (daugiau – kairėje, „Pagrindiniai apribojimai“)."),
         "search.f_buyer": "Pirkėjas",
         "search.f_division": "CPV skyrius (pirmi 2 skaitmenys)",
         "search.f_method": "Pirkimo būdas",
@@ -217,6 +224,10 @@ TEXTS = {
                         "(perkančiosios organizacijos). Ar kuris nors pirkėjas yra fizinis asmuo, netikrinta. "
                         "Pirkėjai sąmoningai nerikiuojami pagal jokį konkurencijos rodiklį: grupės per mažos."),
         "buyer.select": "Pirkėjas (rašykite, kad rastumėte)",
+        "buyer.empty_hint": ("**Pasirinkite pirkėją.** Rašykite pavadinimą aukščiau arba pasirinkite vieną iš pavyzdžių. "
+                             "Pavyzdžiai – pirkėjai, turintys daugiausia pirkimų; tai nėra rekomendacija ar vertinimas."),
+        "buyer.examples_label": "Pavyzdžiai (daugiausia pirkimų pasirinktais metais):",
+        "buyer.placeholder": "Pasirinkite pirkėją...",
         "buyer.share_caption": ("Šis pirkėjas turi {pct_n} visų pirkimų ir {pct_value} žinomos sutarčių vertės "
                                 "(iš pirkimų, kurių vertė žinoma)."),
         "buyer.cpv_title": "CPV struktūra (2 skaitmenų skyriai)",
@@ -246,25 +257,302 @@ TEXTS = {
         "division.download_name": "cpv_skyriai_{year}.csv",
 
         # ------------------------------------------------------------------ page 5: statistical anomalies
+        # ------------------------------------------------------------------ shared by the comparison pages
+        "explain.what": "Ką matote?",
+        "explain.how": "Kaip skaičiuojama?",
+        "explain.not": "Ko šie duomenys neparodo?",
+        "small_sample_short": "maža imtis",
+
+        # ------------------------------------------------------------------ page: coverage and quality
+        "cov.title": "Duomenų aprėptis ir kokybė",
+        "cov.intro": ("Kiek pirkimų turi sutarties vertę, numatomą vertę, elektroninių pasiūlymų duomenis, pirkimo būdą "
+                      "ir kategoriją – pagal metus, prekių ir paslaugų grupę (CPV skyrių) ir pirkimo būdą."),
+        "cov.what": ("Kiekvienoje lentelės eilutėje – pirkimų grupė ir kiek jos pirkimų turi kiekvieną iš penkių laukų."),
+        "cov.how": ("Langelyje – pirkimų su lauku skaičius ir (skliaustuose) jų dalis nuo visų grupės pirkimų. Laukas laikomas "
+                    "turimu, kai šaltinio duomenyse jis nėra tuščias. Grupėms, turinčioms mažiau nei {min_n} pirkimų, dalis "
+                    "nerodoma („maža imtis“). Skaičiai skaičiuojami iš duomenų, jie nėra įvesti ranka."),
+        "cov.not": ("Trūkstama reikšmė nepaaiškina, kodėl jos nėra: duomenys galėjo būti nepateikti, neįrašyti arba "
+                    "šaltinyje neegzistuoti. Aprėptis nesako, ar esama reikšmė yra teisinga, ir nieko nesako apie "
+                    "pirkėjų ar tiekėjų elgesį."),
+        "cov.limits_title": "Apribojimai",
+        "cov.limit_1": "Aprėptis skaičiuojama pagal šaltinio laukus, o ne pagal tikrąjį pirkimų turinį.",
+        "cov.limit_2": ("Grupės, turinčios mažiau nei {min_n} pirkimų, pažymimos kaip maža imtis; "
+                        "CPV ir pirkimo būdo lentelės rodo tik pasirinktus metus."),
+        "cov.limit_3": "Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“.",
+        "cov.reason_line": "Trūkstama reikšmė nepaaiškina, kodėl jos nėra.",
+        "cov.by_year": "Pagal metus",
+        "cov.by_year_note": ("Visi metai. 2024 m. aprėptis mažesnė, todėl jie su kitais metais nelyginami (žr. įspėjimą "
+                             "viršuje); eilutė rodoma tik tam, kad matytųsi skirtumas."),
+        "cov.by_division": "Pagal CPV skyrių ({year} m.)",
+        "cov.by_method": "Pagal pirkimo būdą ({year} m.)",
+        "cov.group_note": ("{year} m., {n} pirkimų. Eilutės išdėstytos pagal pirkimų skaičių, tai ne reitingas. "
+                           "Grupėse, turinčiose mažiau nei {min_n} pirkimų, dalis nerodoma."),
+        "cov.col_group": "Grupė",
+        "cov.col_value": "Su sutarties verte",
+        "cov.col_estimated": "Su numatoma verte",
+        "cov.col_bids": "Su elektroninių pasiūlymų duomenimis",
+        "cov.col_method": "Su pirkimo būdu",
+        "cov.col_category": "Su kategorija",
+
+        # ------------------------------------------------------------------ page: value distribution
+        "vd.title": "Vertės pasiskirstymas",
+        "vd.intro": ("Žinomų sutarčių verčių mediana, kvartiliai ir pasiskirstymas pagal pagrindinę kategoriją ir "
+                     "CPV skyrių."),
+        "vd.what": ("Kaip pasiskirsto žinomos sutarčių vertės (EUR): mediana (vidurinė vertė), kvartiliai (ribos, tarp "
+                    "kurių yra vidurinė pusė pirkimų) ir histograma. Pagal nutylėjimą lyginami CPV skyriai vienoje "
+                    "pagrindinėje kategorijoje."),
+        "vd.how": ("Naudojami tik pirkimai su žinoma sutarties verte; kiekvienoje eilutėje rodoma, kokia jų dalis nuo "
+                   "visų grupės pirkimų. „Dėžė“ rodo kvartilius, linija – medianą, „ūsai“ – 10-ąjį ir 90-ąjį procentilius; "
+                   "mažiausia ir didžiausia vertė nerodomos. Ašis logaritminė (kiekvienas žingsnis – dešimt kartų didesnė "
+                   "vertė). Grupėms, kuriose žinomų verčių mažiau nei {min_n}, statistikos nėra („maža imtis“)."),
+        "vd.not": ("Šie skaičiai neparodo, kodėl vertės skiriasi: tai gali lemti pirkimo dydis, pobūdis ar tai, kaip vertė "
+                   "apskaičiuota (didžiausia partijos vertė, tada suma). Skirtumas tarp grupių nėra vertinimas, o "
+                   "vertė už „dėžės“ ribų nėra klaida. Pirkimai be žinomos vertės neįtraukti."),
+        "vd.limits_title": "Apribojimai",
+        "vd.limit_1": "Vertė žinoma tik daliai pirkimų (žr. stulpelį „Su sutarties verte“); skaičiai aprašo tik juos.",
+        "vd.limit_2": "Rodomi vieni pasirinkti metai; vertės neatitaisytos infliacijai, todėl metų tarpusavyje nelyginamos.",
+        "vd.limit_3": ("Kategorijų palyginimas yra tik aprašomasis: prekės, paslaugos ir darbai skiriasi pobūdžiu, "
+                       "todėl pagrindinis palyginimas – skyriai vienoje kategorijoje."),
+        "vd.limit_4": "Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“; tokie histogramos stulpeliai nebraižomi.",
+        "vd.mode": "Palyginimas",
+        "vd.mode_within": "CPV skyriai vienoje kategorijoje",
+        "vd.mode_between": "Kategorijos tarpusavyje",
+        "vd.category": "Pagrindinė kategorija",
+        "vd.no_category": "Šiais metais nėra kategorijos, turinčios bent {min_n} pirkimų su žinoma verte.",
+        "vd.all_categories": "Visos kategorijos",
+        "vd.by_division": "CPV skyriai kategorijoje „{category}“ ({year} m.)",
+        "vd.by_category": "Pagrindinės kategorijos ({year} m.)",
+        "vd.table_note": ("{year} m., {n} pirkimų pasirinkime. Eilutės išdėstytos pagal pirkimų su verte skaičių, tai ne "
+                          "reitingas. Grupėse, kuriose žinomų verčių mažiau nei {min_n}, statistikos nėra."),
+        "vd.between_note": "Kategorijos skiriasi pobūdžiu; šis palyginimas tik aprašo skirtumą ir nieko nepaaiškina.",
+        "vd.col_median": "Mediana, EUR",
+        "vd.col_q1": "Apatinis kvartilis, EUR",
+        "vd.col_q3": "Viršutinis kvartilis, EUR",
+        "vd.col_p10_p90": "10–90 % intervalas, EUR",
+        "vd.box_title": "Vertės pagal grupes (logaritminė ašis)",
+        "vd.box_subtitle": "{year} m. · dėžė – kvartiliai, linija – mediana, ūsai – 10–90 %",
+        "vd.head_box": "Vertė, EUR",
+        "vd.head_n": "Mediana ir n",
+        "vd.median_text": "mediana {value}",
+        "vd.n_text": "n = {n}",
+        "vd.box_note": ("Rodomos tik grupės, turinčios pakankamai žinomų verčių. Dėžė apima vidurinę pusę pirkimų, "
+                        "ūsai – nuo 10-ojo iki 90-ojo procentilio; ne visi pirkimai telpa tarp ūsų."),
+        "vd.hist_choose": "Histograma grupei",
+        "vd.hist_title": "Verčių pasiskirstymas: {name}",
+        "vd.hist_subtitle": "pirkimų skaičius vertės intervale",
+        "vd.hist_foot": ("Žinoma vertė {n} iš {total} pirkimų ({pct}). Stulpelio ilgis – pirkimų skaičius intervale; "
+                         "skliaustuose – dalis nuo pirkimų su žinoma verte."),
+        "vd.bin_first": "iki {high} EUR",
+        "vd.bin_range": "{low}–{high} EUR",
+        "vd.bin_last": "nuo {low} EUR",
+
+        # ------------------------------------------------------------------ page: competition comparison
+        "cmp.title": "Konkurencijos palyginimas",
+        "cmp.intro": ("Pirkimų su vienu elektroniniu pasiūlymu dalis ir jos 95 % intervalas pagal CPV skyrių, pirkimo "
+                      "būdą ir metus."),
+        "cmp.what": ("Kokia dalis pirkimų turėjo vieną elektroninį pasiūlymą kiekvienoje grupėje, kiek pirkimų tai "
+                     "grindžia (n) ir kokia jų dalis turi pasiūlymų duomenis."),
+        "cmp.how": ("Skaičiuojami tik pirkimai su elektroninių pasiūlymų duomenimis. „Vienas pasiūlymas“ – kiekviena "
+                    "pirkimo dalis su duomenimis turi lygiai vieną pasiūlymą. Intervalas (Wilson) rodo, kiek dalis galėtų "
+                    "skirtis dėl mažos imties: kai intervalai persidengia, skirtumai neatskiriami. Grupės, turinčios "
+                    "mažiau nei {min_n} pirkimų su pasiūlymų duomenimis, nerodomos („maža imtis“). Lyginamos tik panašios "
+                    "grupės: tų pačių metų, o tiesioginiai pirkimai (ne konkurencinė procedūra) – atskirai."),
+        "cmp.not": ("Dalis aprašo, kiek pasiūlymų gauta, bet nepaaiškina kodėl: priežastis gali būti pirkimo pobūdis, "
+                    "rinka ar tai, kaip pasiūlymai užregistruoti. Skirtumas tarp grupių nėra vertinimas, nė viena grupė "
+                    "nėra „geresnė“ ar „blogesnė“, ir šie skaičiai nieko nesako apie atskirus pirkėjus ar tiekėjus."),
+        "cmp.limits_title": "Apribojimai",
+        "cmp.limit_1": ("Elektroninių pasiūlymų duomenys yra tik daliai pirkimų; dalis aprašo tik pirkimus su tokiais "
+                        "duomenimis (jų n ir aprėptis – lentelėse)."),
+        "cmp.limit_2": ("Šaltinio duomenys nesako, kodėl pasiūlymų buvo vienas ar daugiau; tai aprašomoji statistika."),
+        "cmp.limit_3": "Grupės, turinčios mažiau nei {min_n} pirkimų su pasiūlymų duomenimis, pažymimos kaip maža imtis.",
+        "cmp.limit_4": ("Metų palyginime mažesnės aprėpties metai (2024) nelyginami; tiesioginiai pirkimai pagal nutylėjimą "
+                        "neįtraukti."),
+        "cmp.limit_5": ("Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“; jei vienu ar "
+                        "kitu atveju yra mažiau nei {n} pirkimų, dalis nerodoma."),
+        "cmp.include_direct": "Įtraukti tiesioginius pirkimus (CPV skyriams ir metams)",
+        "cmp.include_direct_help": ("Tiesioginis pirkimas nėra konkurencinė procedūra, todėl „vienas pasiūlymas“ čia "
+                                    "reiškia kitką. Pagal nutylėjimą neįtraukiami; pirkimo būdo lentelėje jie rodomi atskirai."),
+        "cmp.by_division": "Pagal CPV skyrių ({year} m.)",
+        "cmp.division_note": ("{year} m., tik pirkimai su elektroninių pasiūlymų duomenimis. Eilutės išdėstytos pagal "
+                              "pirkimų su duomenimis skaičių, tai ne reitingas. Grupės, turinčios mažiau nei {min_n} "
+                              "tokių pirkimų, – maža imtis."),
+        "cmp.by_method": "Pagal pirkimo būdą ({year} m.)",
+        "cmp.method_note": "Kiekvienas būdas atskirai; tiesioginiai pirkimai – kita spalva ir nėra konkurencinė procedūra.",
+        "cmp.by_year": "Pagal metus",
+        "cmp.year_note": ("Lyginami metai, kurių aprėptis nėra pažymėta kaip mažesnė; {flagged} m. eilutė rodoma tik "
+                          "aprėpčiai pamatyti ir nelyginama. Kai tiesioginiai pirkimai neįtraukti, jie nėra ir pirkimų skaičiuje (n)."),
+        "cmp.not_comparable": "nepalyginama: mažesnė aprėptis",
+        "cmp.col_single": "Pirkimų su vienu pasiūlymu",
+        "cmp.col_share": "Vieno pasiūlymo dalis",
+        "cmp.plot_division": "Vieno pasiūlymo dalis pagal CPV skyrių",
+        "cmp.plot_method": "Vieno pasiūlymo dalis pagal pirkimo būdą",
+        "cmp.plot_year": "Vieno pasiūlymo dalis pagal metus",
+        "cmp.plot_note": ("Taškas – dalis, linija – 95 % intervalas; rodomos tik grupės, turinčios pakankamai pirkimų su "
+                          "pasiūlymų duomenimis. Dalis aprašo dėsningumą; ji nepaaiškina, kodėl jis atsiranda."),
+
+        # ------------------------------------------------------------------ glossary
+        "page.glossary": "Žodynėlis",
+        "gl.title": "Žodynėlis",
+        "gl.intro": "Programoje vartojamų terminų paaiškinimai paprasta kalba.",
+        "gl.how_to_read": ("**Kaip skaityti.** Kiekvienas terminas turi tris dalis: **Paprastai** – kasdienė reikšmė; "
+                           "**Oficialiai** – ar sąvoka apibrėžta teisės aktuose (jei nežinome apibrėžimo, to nerašome); "
+                           "**Šioje programoje** – ką mes turime galvoje ir kaip skaičiuojame. Mūsų apibrėžimai yra "
+                           "statistiniai, o ne teisiniai."),
+        "gl.label_plain": "Paprastai",
+        "gl.label_legal": "Oficialiai",
+        "gl.label_app": "Šioje programoje",
+        "gl.open_glossary": "Daugiau žodynėlyje",
+        "gl.popover_title": "Terminai",
+        "gl.cpv.term": 'CPV (bendrasis viešųjų pirkimų žodynas)',
+        "gl.cpv.plain": 'ES klasifikatorius, kuriuo pirkimo dalykas užkoduotas skaičiumi, pvz., 33 – medicinos įranga.',
+        "gl.cpv.legal": 'Common Procurement Vocabulary, nustatytas Reglamentu (EB) Nr. 213/2008. Oficialūs pavadinimai imami iš to klasifikatoriaus.',
+        "gl.cpv.app": 'Rodome CPV skyrių – pirmus du kodo skaitmenis. Kiekvienam pirkimui parenkamas vienas kodas (dažniausiai pasikartojantis pirkimo pozicijose; taisyklė aprašyta Metodikoje). Pirkimas gali turėti kelis kodus, todėl skyrius kartais aprašo tik dalį pirkimo.',
+        "gl.buyer.term": 'Perkančioji organizacija (pirkėjas)',
+        "gl.buyer.plain": 'Organizacija, kuri perka prekes, paslaugas ar darbus.',
+        "gl.buyer.legal": 'Kas laikoma perkančiąja organizacija, nustatyta teisės aktuose (Lietuvoje – Viešųjų pirkimų įstatyme). Mes šio apibrėžimo netikriname.',
+        "gl.buyer.app": 'Pirkėju vadiname organizaciją, nurodytą šaltinio duomenyse. Rodome tik pavadinimą; tai nereiškia, kad organizacija atitinka teisinį apibrėžimą. Pirkėjų nerikiuojame pagal jokį rodiklį.',
+        "gl.contract_value.term": 'Sutarties vertė',
+        "gl.contract_value.plain": 'Pinigų suma, už kurią sudaryta pirkimo sutartis.',
+        "gl.contract_value.legal": 'Teisės aktuose vertės sąvokos ir jų skaičiavimo taisyklės gali skirtis; mes jų neaiškiname ir netaikome.',
+        "gl.contract_value.app": 'Šioje programoje – apskaičiuota vertė iš šaltinio apdovanojimų eilučių, tik eurais: kiekvienoje partijoje imama didžiausia vertė, partijų vertės sudedamos (žr. Metodiką). Be vertės pirkimo vertė tuščia, ne 0. Tai ne oficialus sutarties dokumento skaičius.',
+        "gl.estimated_value.term": 'Numatoma vertė',
+        "gl.estimated_value.plain": 'Preliminari pirkimo vertė, įvertinta skelbiant pirkimą.',
+        "gl.estimated_value.legal": 'Numatomos vertės reikšmė ir apskaičiavimas nustatyti teisės aktuose; mes jų nenagrinėjame.',
+        "gl.estimated_value.app": 'Atskiras šaltinio laukas. Niekada nenaudojamas kaip sutarties vertė ir nepildo trūkstamos sutarties vertės. Pateikta ne visiems pirkimams (žr. „Aprėptis ir kokybė“).',
+        "gl.single_bid.term": 'Vieno pasiūlymo pirkimas',
+        "gl.single_bid.plain": 'Pirkimas, į kurį gautas tik vienas pasiūlymas.',
+        "gl.single_bid.legal": 'Tai nėra teisinė sąvoka; ji čia naudojama tik kaip statistinis aprašas.',
+        "gl.single_bid.app": 'Pirkimas su elektroninių pasiūlymų duomenimis, kurio didžiausias pasiūlymų skaičius bet kurioje partijoje yra 1. Dalis skaičiuojama tik tarp pirkimų su tokiais duomenimis. Ji aprašo, kiek pasiūlymų gauta, bet nepaaiškina kodėl.',
+        "gl.direct.term": 'Tiesioginis pirkimas',
+        "gl.direct.plain": 'Pirkimas, kai sutartis sudaroma be konkurencinės procedūros, kurioje varžosi keli tiekėjai.',
+        "gl.direct.legal": 'Kada tiesioginis pirkimas leidžiamas, nustato teisės aktai; mes to nevertiname.',
+        "gl.direct.app": 'Šaltinio pirkimo būdo reikšmė „direct“. Konkurencijos rodikliuose tiesioginiai pirkimai rodomi atskirai arba pagal nutylėjimą neįtraukiami, nes „vienas pasiūlymas“ čia reiškia kitką. Neteigiame, kad toks pirkimas yra teisėtas ar neteisėtas.',
+        "gl.open.term": 'Atviras pirkimas',
+        "gl.open.plain": 'Pirkimas, kuriame pasiūlymą gali pateikti kiekvienas suinteresuotas tiekėjas.',
+        "gl.open.legal": 'Atviras konkursas yra viena iš teisės aktuose nustatytų procedūrų. Mes naudojame šaltinio pirkimo būdo reikšmę „open“ ir netikriname, ar ji tiksliai atitinka konkrečią teisinę procedūrą.',
+        "gl.open.app": 'Šaltinio reikšmė „open“ rodoma kaip „atviras“. Atviri ir riboti pirkimai kartu vadinami konkurenciniais (be tiesioginių).',
+        "gl.restricted.term": 'Ribotas pirkimas',
+        "gl.restricted.plain": 'Pirkimas, kuriame pasiūlymą gali pateikti tik tiekėjai, atrinkti arba pakviesti pirkėjo.',
+        "gl.restricted.legal": 'Ribotas konkursas yra viena iš teisės aktuose nustatytų procedūrų. Šaltinis naudoja reikšmę „selective“; ar ji tiksliai atitinka konkrečią teisinę procedūrą, nenagrinėjome.',
+        "gl.restricted.app": 'Šaltinio reikšmę „selective“ rodome kaip „ribotas“. Tokių pirkimų duomenyse yra nedaug, todėl dalys dažnai turi plačius intervalus.',
+        "gl.interval.term": 'Pasikliautinasis intervalas',
+        "gl.interval.plain": 'Ribos, tarp kurių tikėtinai yra tikroji dalis, kai ji matuojama iš ribotos imties.',
+        "gl.interval.legal": 'Statistinė sąvoka, ne teisinė.',
+        "gl.interval.app": 'Rodome 95 % (Wilson) intervalą vieno pasiūlymo daliai. Mažesnė imtis – platesnis intervalas. Jei dviejų grupių intervalai persidengia, skirtumas neatskiriamas nuo atsitiktinio. Intervalas rodo neapibrėžtumą dėl imties dydžio, bet ne šaltinio duomenų tikslumą.',
+        "gl.median.term": 'Mediana',
+        "gl.median.plain": 'Vidurinė reikšmė: pusė verčių mažesnės, pusė didesnės.',
+        "gl.median.legal": 'Statistinė sąvoka, ne teisinė.',
+        "gl.median.app": 'Skaičiuojama iš grupės žinomų sutarčių verčių. Mažiau nei vidurkis priklauso nuo kelių labai didelių verčių, todėl ją naudojame vietoj vidurkio.',
+        "gl.quartiles.term": 'Kvartiliai',
+        "gl.quartiles.plain": 'Ribos, kurios padalija surikiuotas vertes į keturias lygias dalis. Apatinis kvartilis – ketvirtadalis verčių mažesnės, viršutinis – ketvirtadalis didesnės.',
+        "gl.quartiles.legal": 'Statistinė sąvoka, ne teisinė.',
+        "gl.quartiles.app": 'Tarp apatinio ir viršutinio kvartilio yra vidurinė pusė grupės pirkimų. „Dėžės“ diagramoje tai dėžė. Kvartiliai aprašo, kur yra dauguma verčių, ir nevertina, ar kuri nors vertė yra tinkama.',
+        "gl.zscore.term": 'Robustusis z balas',
+        "gl.zscore.plain": 'Rodiklis, kiek tipinių nuokrypių vertė yra nuo grupės tipinės vertės.',
+        "gl.zscore.legal": 'Statistinė sąvoka, ne teisinė.',
+        "gl.zscore.app": 'Skaičiuojamas iš vertės logaritmo grupėje (CPV skyrius, kategorija, pirkimo tipas): tipinė vertė – mediana, nuokrypis – MAD. „Robustusis“ reiškia, kad kelios kraštutinės vertės jo nesugadina. Slenkstis {z} yra susitarimas, ne išvada.',
+        "gl.anomaly.term": 'Statistinis nuokrypis',
+        "gl.anomaly.plain": 'Vertė, kuri statistiškai neįprasta palyginti su panašiais pirkimais.',
+        "gl.anomaly.legal": 'Tai nėra teisinė sąvoka ir nėra išvada apie pažeidimą.',
+        "gl.anomaly.app": 'Pirkimas, kurio robustusis z balas viršija slenkstį. Tai aprašymas: vertė gali būti neįprasta dėl pirkimo pobūdžio, duomenų užpildymo ar kitų priežasčių, kurių duomenys nerodo. Nepažymime nė vieno pirkėjo ar tiekėjo ir jų nevertiname.',
+        "gl.coverage.term": 'Aprėptis',
+        "gl.coverage.plain": 'Kiek pirkimų turi tam tikrą informaciją.',
+        "gl.coverage.legal": 'Statistinė sąvoka, ne teisinė.',
+        "gl.coverage.app": 'Pirkimų su laukeliu (pvz., sutarties verte) dalis nuo visų grupės pirkimų. Trūkstama reikšmė nepaaiškina, kodėl jos nėra. Mažesnės aprėpties metai (2024) nelyginami su kitais.',
+        "gl.lt3.term": '„<3“',
+        "gl.lt3.plain": 'Ženklas, rodantis, kad skaičius yra mažesnis nei 3 (taip pat 0).',
+        "gl.lt3.legal": 'Tai mūsų taisyklė, ne teisės akto reikalavimas.',
+        "gl.lt3.app": 'Viešoje versijoje tokie skaičiai rodomi kaip „<3“, o greta nerodoma dalis, kad iš skaičių nebūtų galima atkurti atskirų pirkimų.',
+        "gl.small_sample.term": 'Maža imtis',
+        "gl.small_sample.plain": 'Per mažai pirkimų, kad iš jų būtų galima daryti stabilias išvadas.',
+        "gl.small_sample.legal": 'Statistinė sąvoka, ne teisinė.',
+        "gl.small_sample.app": 'Grupės, turinčios mažiau nei {min_n} pirkimų (su verte ar pasiūlymų duomenimis – pagal rodiklį), rodomos su žyma „maža imtis“; jų dalys, medianos ir intervalai neskaičiuojami.',
+
+        # ------------------------------------------------------------------ overview: guided questions
+        "guide.title": "Klausimai, nuo kurių galite pradėti",
+        "guide.caption": ("Mygtukas atidaro atitinkamą puslapį su jau parinktais nustatymais; metai lieka tie patys. "
+                          "Puslapyje matysite ir n, aprėptį bei apribojimus."),
+        "guide.division_value": "Kurie CPV skyriai turi didžiausią žinomą sutarčių vertę?",
+        "guide.activity": "Kaip pasikeitė pirkimų skaičius nuo 2020 m.?",
+        "guide.value_info": "Kiek išsami yra informacija apie sutarties vertę?",
+        "guide.method_single_bid": "Kuo skiriasi vieno pasiūlymo dalis tarp pirkimo būdų?",
+        "guide.one_bid_share": "Kokia pirkimų dalis turi vieną elektroninį pasiūlymą (visi būdai, pagal metus)?",
+        "guide.goods_values": "Kokios būna prekių pirkimų sutarčių vertės?",
+
+        # ------------------------------------------------------------------ share links
+        "share.title": "Dalintis šiuo vaizdu",
+        "share.text": ("Nukopijuokite žemiau esančią nuorodą (arba naršyklės adreso eilutę): ji atidaro tą patį puslapį, "
+                       "metus ir pagrindinius filtrus (CPV skyrių, pirkimo būdą, kategoriją). Adrese nėra asmens duomenų, "
+                       "pirkėjų pavadinimų ar pirkimų ID. Neteisingi nuorodos parametrai ignoruojami ir naudojami "
+                       "numatytieji nustatymai."),
+
+        # ------------------------------------------------------------------ CSV export (aggregated tables)
+        "export.button": "Atsisiųsti suvestines (CSV)",
+        "export.help": ("UTF-8 failas, stulpelius skiria kabliataškis. Pradžioje – antraštės eilutės (filtrai, laikotarpis, n, "
+                        "aprėptis, metodika, apribojimai), toliau – lentelės. Failuose nėra pirkimų ID."),
+        "export.name_coverage": "aprepti_{year}.csv",
+        "export.name_values": "verciu_pasiskirstymas_{year}.csv",
+        "export.name_competition": "konkurencijos_palyginimas_{year}.csv",
+        "export.l_page": "Puslapis",
+        "export.l_date": "Eksportavimo data",
+        "export.l_period": "Laikotarpis",
+        "export.l_filters": "Pasirinkti filtrai",
+        "export.l_n": "Pirkimų skaičius (n) ir aprėptis pasirinktais metais",
+        "export.l_source": "Šaltinis ir licencija",
+        "export.l_method": "Metodikos pastaba",
+        "export.l_limits": "Apribojimai",
+        "export.l_small": "Mažos imties taisyklė",
+        "export.l_mode": "Versija",
+        "export.l_note": "Pastaba",
+        "export.source_value": ("OpenTender Lietuva per Open Contracting Partnership duomenų registrą; licencija CC BY-NC-SA 4.0 "
+                               "(būtinas šaltinio nurodymas, tik nekomercinis naudojimas, išvestiniai kūriniai – ta pačia licencija); "
+                               "duomenys pakeisti (suvestinės apskaičiuotos). Viešųjų pirkimų rentgenas."),
+        "export.small_value": ("Grupės, turinčios mažiau nei {min_n} pirkimų su atitinkamais duomenimis, žymimos „maža imtis“ "
+                               "(statistikos nėra). Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rašomi „<{n}“, "
+                               "o greta jų dalys nerodomos."),
+        "export.mode_public": "viešoji versija (tik suvestinės, be pirkimų ID)",
+        "export.mode_local": "vietinė versija (tik suvestinės, be pirkimų ID)",
+        "export.note": ("Aprašomoji statistika. Skaičiai nepaaiškina priežasčių ir nėra įrodymas apie pažeidimą, klaidą ar "
+                        "neteisėtumą."),
+        "export.period_coverage": "{first}–{last} m. (metų lentelė); {year} m. (CPV ir pirkimo būdo lentelės)",
+        "export.period_year": "{year} m.",
+        "export.period_competition": "{year} m. (CPV ir pirkimo būdo lentelės); metų lentelėje – visi metai, 2024 m. nelyginami",
+        "export.filters_year": "Metai: {year}",
+        "export.filters_values": "Metai: {year}; palyginimas: {mode}; grupė: {scope}; histograma: {histogram}",
+        "export.filters_competition": "Metai: {year}; tiesioginiai pirkimai (CPV skyriams ir metams): {direct}",
+        "export.direct_included": "įtraukti",
+        "export.direct_excluded": "neįtraukti",
+        "export.n_line": ("pirkimų {n}; su sutarties verte {value}; su numatoma verte {estimated}; su elektroninių pasiūlymų "
+                          "duomenimis {bids}"),
+        "export.col_p10": "10-asis procentilis, EUR",
+        "export.col_p90": "90-asis procentilis, EUR",
+        "export.col_from": "Intervalas nuo, EUR",
+        "export.col_to": "Intervalas iki, EUR",
+        "export.col_n": "Pirkimų (n)",
+        "export.col_low": "95 % intervalas, apatinė riba, %",
+        "export.col_high": "95 % intervalas, viršutinė riba, %",
+
         "anom.title": "Statistiniai nuokrypiai",
         "anom.intro": ("Sutarčių vertės, kurios statistiškai neįprastos palyginti su panašiais pirkimais. "
                        "Tai duomenų aprašymas: lentelės nesako, kodėl vertė tokia, ir nėra išvada apie jokį pirkėją "
                        "ar tiekėją. Pažymėtas pirkimas yra vieta, į kurią verta pažiūrėti, o ne rezultatas."),
         "anom.all_years": "Rodyti visus {first}–{last} m. kartu (grupių statistika ta pati)",
-        "anom.all_years_help": "Išjungta: rodomi tik šoninėje juostoje pasirinkti metai.",
+        "anom.all_years_help": "Išjungta: rodomi tik pasirinkti metai (metų pasirinkimas – virš šio jungiklio).",
+        "anom.summary": ("**{period} iš {scored} įvertintų pirkimų {flagged} – {pct} – turi statistiškai neįprastą "
+                         "vertę** ({high} neįprastai didelę, {low} neįprastai mažą). Tai aprašymas, o ne išvada: "
+                         "pažymėtas pirkimas nėra klaida ar pažeidimas."),
         "anom.method_title": "Kaip tai skaičiuojama",
         "anom.method": (
-            "- **Grupė.** Pirkimas lyginamas tik su tos pačios CPV skyriaus, tos pačios pagrindinės kategorijos ir to "
-            "paties pirkimo tipo (tiesioginis arba konkurencinis – atviras ar ribotas) pirkimais. Naudojamos grupės, "
-            "turinčios bent {min_n} pirkimų su žinoma verte: {groups} grupių, sudarytų iš visų {first}–{last} m. "
-            "pirkimų kartu.\n"
-            "- **Tipinė vertė.** Grupėje imama vertės logaritmo mediana ir MAD (tipinis nuokrypis nuo medianos). "
-            "Jie mažai priklauso nuo kelių kraštutinių verčių.\n"
-            "- **z balas.** Kiek tipinių nuokrypių vertė yra nuo grupės medianos. Kai z didesnis nei {z} – "
-            "„neįprastai didelė vertė“, kai mažesnis nei −{z} – „neįprastai maža vertė“. Slenkstis {z} yra "
-            "susitarimas, ne išvada.\n"
-            "- **Žmogaus kalba.** Prie kiekvieno pirkimo rodomas procentilis grupėje („didesnė nei x % grupės "
-            "pirkimų“) ir kiek kartų vertė skiriasi nuo grupės medianos."),
+            "- **Palyginimo grupė.** Pirkimas lyginamas tik su tos pačios prekių ir paslaugų grupės (CPV skyriaus), "
+            "tos pačios pagrindinės kategorijos ir to paties pirkimo tipo (tiesioginis arba konkurencinis) pirkimais. "
+            "Naudojamos grupės, turinčios bent {min_n} pirkimų su žinoma verte: {groups} grupių, sudarytų iš visų "
+            "{first}–{last} m. pirkimų kartu.\n"
+            "- **Tipinė vertė.** Kiekvienoje grupėje randama tipinė vertė ir tai, kiek vertės paprastai nukrypsta nuo "
+            "jos. Tam naudojami metodai, kurie mažai priklauso nuo kelių kraštutinių verčių.\n"
+            "- **Kada vertė laikoma neįprasta.** Kai ji nuo tipinės nukrypsta labiau nei {z} įprastų nuokrypių "
+            "aukštyn („neįprastai didelė“) arba žemyn („neįprastai maža“). Slenkstis {z} yra susitarimas, ne išvada.\n"
+            "- **Techninė pastaba.** Tipinė vertė – vertės logaritmo mediana, nuokrypis – MAD, nuokrypių skaičius – "
+            "patikimasis z balas."),
         "anom.limits_title": "Apribojimai – perskaitykite prieš žiūrėdami į lenteles",
         "anom.limits": (
             "- **Nėra etikečių.** Nežinome, kurios vertės yra klaidingos, todėl negalime pasakyti, kaip dažnai metodas "
@@ -316,8 +604,9 @@ TEXTS = {
                              "konkretų pirkimą, o pavienis ID be konteksto galėtų būti suprastas klaidingai. Pilnas "
                              "vaizdas veikia tik vietoje (README: „Paleidimas vietoje pilnu režimu“)."),
         "anom.local_note": "Vietinis pilnas režimas (PUBLIC_MODE=0): žemiau rodomos ir atskirų pirkimų lentelės. Viešoje versijoje jų nėra.",
-        "anom.small_counts_note": ("Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“, o "
-                                   "pažymėtų dalis eilutėje su paslėptu skaičiumi – kaip „–“."),
+        "anom.small_counts_note": ("**Ką reiškia „<{n}“:** viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), "
+                                   "rodomi kaip „<{n}“, kad mažos grupės nebūtų atpažįstamos; pažymėtų dalis eilutėje "
+                                   "su paslėptu skaičiumi rodoma kaip „–“."),
         "anom.groups_note_public": ("Grupių statistika sudaryta iš visų {first}–{last} m. kartu. Viešoje versijoje rodoma tik "
                                     "mediana ir grupės dydis; apatinė ir viršutinė ribos bei sklaida rodomos tik vietiniame "
                                     "pilname režime."),
@@ -358,11 +647,10 @@ TEXTS = {
 
         # ------------------------------------------------------------------ look of the pages (design mockup)
         "nav.label": "MENIU",
-        "brand.sub": "DUOMENYS · APŽVALGA · KONTEKSTAS",
-        "topbar.year_label": "Ataskaitiniai metai",
+        "topbar.year_label": "Metai",
         "topline.home": "Pagrindinis",
-        "topline.period": "Duomenų laikotarpis: {year} m. · Rodoma statistinė aprėptis",
-        "topline.period_flagged": "Duomenų laikotarpis: {year} m. · Mažesnė duomenų aprėptis",
+        "topline.period": "Rodomi {year} m. duomenys",
+        "topline.period_flagged": "Rodomi {year} m. duomenys · mažesnė aprėptis",
         "page.methodology": "Metodika",
         "page.sources": "Duomenų šaltiniai",
         "kpi.tenders_foot": "Pirkimų įrašų skaičius",
@@ -374,9 +662,7 @@ TEXTS = {
         "summary.foot_known": "Tik pirkimams su žinoma verte",
         "month.abbr": "Sau|Vas|Kov|Bal|Geg|Bir|Lie|Rgp|Rgs|Spa|Lap|Grd",
         "monthly.subtitle": "{year} m. · pirkimų skaičius",
-        "donut.subtitle": "Dalis nuo žinomos vertės",
-        "donut.center_big": "100\u00a0%",
-        "donut.center_small": "žinoma vertė",
+        "divbars.subtitle": "Dalis nuo žinomos vertės",
         "comp.subtitle": "Taškas – dalis · linija – 95\u00a0% pasikliautinasis intervalas",
         "comp.head_label": "Pirkimo būdas",
         "comp.head_share": "Dalis, % (95\u00a0% intervalas)",
@@ -390,8 +676,8 @@ TEXTS = {
         "buyers.foot": ("Eilės tvarka rodo tik pirkimų apimtį (n), o ne jokį vertinimą ar kokybės rodiklį. "
                         "Pirkėjai yra organizacijos; pasiūlymų ar nuokrypių rodiklių čia nėra."),
         "doc.english_only": ("Šis dokumentas yra **tik anglų kalba** (projekto dokumentacija, failas `{file}`). "
-                             "Lietuviško vertimo kol kas nėra. Puslapis tik skaitomas: čia jo turinys rodomas "
-                             "nekeičiant."),
+                             "Lietuviško vertimo kol kas nėra. Čia jis rodomas "
+                             "nepakeistas, tik skaitymui."),
         "doc.summary_title": "Trumpai lietuviškai",
         "doc.missing": "Dokumento `{file}` nerasta projekto aplanke docs/.",
         "doc.full_title": "Visas tekstas (anglų k.)",
@@ -408,16 +694,24 @@ TEXTS = {
             "- **2024 m.** pažymėti kaip mažesnės aprėpties ir nepalyginami su kitais metais.\n"
             "- **Aprašomi dėsningumai, o ne priežastys.** Tiekėjų duomenys nenaudojami."),
         "sources.title": "Duomenų šaltiniai",
-        "sources.intro": "Iš kur imami duomenys, kada atsisiųsti ir kas apie juos patikrinta.",
+        "sources.log_title": "Kūrimo žurnalas ({n} skyr.)",
+        "sources.log_note": ("Projekto kūrimo užrašai: kiekvieno etapo patikros, failų aprašai ir valymo taisyklės. "
+                             "Reikalingi tik norint atkartoti darbą; pagrindiniai skyriai yra aukščiau."),
+        "methodology.log_title": "Daugiau metodikos detalių ({n} skyr.)",
+        "methodology.log_note": "Likę skyriai: CPV kodo parinkimas ir medianos bei imties dydžio klasės.",
+        "sources.intro": "Iš kur gaunami duomenys, kada jie atsisiųsti ir kas apie juos patikrinta.",
         "sources.summary": (
-            "- **Pirkimų duomenys:** OpenTender Lietuva (pagrindiniai šaltiniai: TED ir CVP IS), gauta per Open "
-            "Contracting Partnership duomenų registrą; 2020–2024 m. failai atsisiųsti 2026-12-14; licencija "
+            "- **Pirkimų duomenys:** OpenTender Lietuva (pagrindiniai šaltiniai: TED ir CVP IS), gauti per Open "
+            "Contracting Partnership duomenų registrą; 2020–2024 m. duomenų failai atsisiųsti 2026-12-14; licencija "
             "CC BY-NC-SA 4.0.\n"
+            "- **Duomenys pakeisti:** atrinkti ir išvalyti, apskaičiuoti rodikliai, sudarytos nuokrypių suvestinės; aprašas faile "
+            "DATA_LICENSE.md. CC BY-NC-SA 4.0: tik nekomercinis naudojimas, išvestiniai kūriniai platinami ta pačia licencija.\n"
             "- **CPV skyrių pavadinimai:** oficialus CPV 2008 klasifikatorius (TED) – atskiras duomenų rinkinys su savo "
             "sąlygomis.\n"
-            "- **Žalieji failai** aplanke data/raw nekeičiami; visas valymas daromas skriptais.\n"
-            "- **Asmens duomenys:** tiekėjų duomenys nenaudojami; pirkimų pavadinimai ir aprašymai nerodomi, nes gali "
-            "turėti asmens duomenų."),
+            "- **Neapdoroti duomenų failai** (aplankas data/raw) yra tik vietinėje projekto kopijoje, viešoje saugykloje jų "
+            "nėra; jie niekada nekeičiami, visas valymas atliekamas skriptais.\n"
+            "- **Asmens duomenys:** tiekėjų duomenys nenaudojami; pirkimų pavadinimai ir aprašymai nerodomi, nes juose "
+            "gali būti asmens duomenų."),
 
         # ------------------------------------------------------------------ table headers
         "col.main_ocid": "Pirkimo ID",
