@@ -31,7 +31,8 @@ EXCLUDE_FILES = {"CLAUDE.md"}                      # working instructions of the
 EXCLUDE_PREFIXES = ("docs/design/", ".claude/")     # the design mock-up (invented sample numbers) and local tool settings
 KEEP_UNDER_DATA = ("data/public/", "data/reference/")   # of everything in data/, only these two folders are public
 REQUIRED = ["LICENSE", "DATA_LICENSE.md", "README.md", "requirements.txt", ".streamlit/config.toml", "src/app.py",
-            "data/public/public_money_public.db", "data/reference/cpv_divisions.csv", "docs/methodology.md", "docs/data_sources.md"]
+            "data/public/public_money_public.db", "data/reference/cpv_divisions.csv", "docs/methodology.md", "docs/methodology_lt.md",
+            "docs/data_sources.md"]
 ID_PATTERN = re.compile(r"ocds-70d2nz-[0-9a-f]{8}")
 PRIVATE_STRINGS = ["Kompiuteris", "@gmail.", "@hotmail.", "@outlook."]   # a local user folder name, private e-mail providers
 DEV_PACKAGES = ["pytest", "openpyxl"]

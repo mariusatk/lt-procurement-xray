@@ -14,7 +14,7 @@ Pages (chosen in the sidebar):
   4. CPV division    - one row per 2-digit CPV division; competition indicators only where n >= 30
   5. Statistical anomalies (Statistiniai nuokrypiai) - unusual contract values, no buyer names or titles. Public mode
      (default; PUBLIC_MODE=0 switches it off): counts only, no tender id, no tender row, no CSV (see src/public_view.py)
-  6. Methodology and 7. Data sources - docs/methodology.md and docs/data_sources.md, read-only (English only)
+  6. Methodology and 7. Data sources - docs/methodology_lt.md (Lithuanian) and docs/data_sources.md (English only), read-only
 
 Look: follows docs/design/mockup_overview.html (src/style.css, src/widgets_html.py); numbers: src/formatting.py.
 
@@ -1617,25 +1617,29 @@ def split_sections(text: str) -> tuple[str, list]:
 KEY_SECTIONS = {
     # Sources: where the data is from + licence, coverage, one main cleaning rule, what was not checked.
     "sources": ["Datasets used", "OpenTender Lithuania", "Several years: registry facts", "Contract value rule", "Notes"],
-    # Methodology: what a row is, contract value, bids, coverage, known limits.
-    "methodology": ["1. ", "3. ", "4. ", "6. ", "7. "],
+    # Methodology: every numbered section of docs/methodology_lt.md.
+    # (the Lithuanian document is shown whole: all eight sections, in order, none folded away)
+    "methodology": ["1. ", "2. ", "3. ", "4. ", "5. ", "6. ", "7. ", "8. "],
 }
 
 
-def page_document(key: str, filename: str, open_first: int) -> None:
-    """Show a project document read-only: a Lithuanian summary, the English-only notice, then the sections:
-    the 5 key sections first, everything else folded at the bottom."""
+def page_document(key: str, filename: str, open_first: int, translated: bool = False) -> None:
+    """Show a project document read-only. An English-only document gets a Lithuanian summary and a notice first;
+    a document that is already in Lithuanian (translated=True) is shown as it is. The key sections come first as
+    expanders, everything else is folded at the bottom."""
     page_header(key, t(f"{key}.title"), t(f"{key}.intro"))
     text = load_document(filename)
     if text is None:
         st.error(t("doc.missing", file=filename))
         return
-    st.info(t("doc.english_only", file=f"docs/{filename}"))
-    with st.container(border=True):
-        st.markdown(f"**{t('doc.summary_title')}**")
-        st.markdown(t(f"{key}.summary"))
+    if not translated:
+        st.info(t("doc.english_only", file=f"docs/{filename}"))
+        with st.container(border=True):
+            st.markdown(f"**{t('doc.summary_title')}**")
+            st.markdown(t(f"{key}.summary"))
     intro, sections = split_sections(RELATIVE_LINK.sub(r"\1", text))
-    st.subheader(t("doc.full_title"))
+    if not translated:
+        st.subheader(t("doc.full_title"))
     st.markdown(intro.split("\n", 1)[1] if intro.startswith("# ") else intro)  # without the "# Title" line
     key_sections = [next((s for s in sections if s[0].startswith(start)), None) for start in KEY_SECTIONS[key]]
     key_sections = [s for s in key_sections if s is not None]
@@ -1652,7 +1656,7 @@ def page_document(key: str, filename: str, open_first: int) -> None:
 
 
 def page_methodology(tenders: pd.DataFrame) -> None:
-    page_document("methodology", "methodology.md", open_first=0)
+    page_document("methodology", "methodology_lt.md", open_first=0, translated=True)
 
 
 def page_sources(tenders: pd.DataFrame) -> None:

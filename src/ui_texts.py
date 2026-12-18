@@ -952,22 +952,10 @@ TEXTS = {
         "doc.full_title": "Visas tekstas (anglų k.)",
         "methodology.title": "Metodika",
         "methodology.intro": "Kaip gaunami šios programėlės skaičiai ir kokie jų apribojimai.",
-        "methodology.summary": (
-            "- **Vienas pirkimas – viena eilutė.** Kiekvienas pirkimas priklauso vieniems metams.\n"
-            "- **Vienas CPV kodas pirkimui:** dažniausias 8 skaitmenų kodas tarp pirkimo prekių; jei lygiai tiek pat – "
-            "pirmasis faile. CPV skyrius – pirmi du skaitmenys.\n"
-            "- **Sutarties vertė:** tik eurais; kiekvienoje partijoje imama didžiausia vertė, paskui partijos sudedamos. "
-            "Jei vertės nėra, laukas lieka tuščias (ne 0).\n"
-            "- **Vieno pasiūlymo dalis:** skaičiuojama tik tarp pirkimų su elektroninių pasiūlymų duomenimis; rodomas "
-            "95\u00a0% (Wilson) intervalas; kai tokių pirkimų mažiau nei 30, dalis neskaičiuojama.\n"
-            "- **2024 m.** pažymėti kaip mažesnės aprėpties ir nepalyginami su kitais metais.\n"
-            "- **Aprašomi dėsningumai, o ne priežastys.** Tiekėjų duomenys nenaudojami."),
         "sources.title": "Duomenų šaltiniai",
         "sources.log_title": "Kūrimo žurnalas ({n} skyr.)",
         "sources.log_note": ("Projekto kūrimo užrašai: kiekvieno etapo patikros, failų aprašai ir valymo taisyklės. "
                              "Reikalingi tik norint atkartoti darbą; pagrindiniai skyriai yra aukščiau."),
-        "methodology.log_title": "Daugiau metodikos detalių ({n} skyr.)",
-        "methodology.log_note": "Likę skyriai: CPV kodo parinkimas ir medianos bei imties dydžio klasės.",
         "sources.intro": "Iš kur gaunami duomenys, kada jie atsisiųsti ir kas apie juos patikrinta.",
         "sources.summary": (
             "- **Pirkimų duomenys:** OpenTender Lietuva (pagrindiniai šaltiniai: TED ir CVP IS), gauti per Open "
