@@ -149,3 +149,79 @@ def mask_summary(summary: dict) -> dict:
 def scope_table(table: pd.DataFrame, scope: int) -> pd.DataFrame:
     """The rows of one scope (0 = all years together) without the scope column."""
     return table[table["scope_year"] == scope].drop(columns="scope_year").reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- small numbers in every public table, card and chart
+
+VALUE_MIN_TENDERS = 10     # public mode: a value (sum) built from fewer tenders WITH a value is not shown
+
+
+def small_or_number(n, public: bool):
+    """Public mode: a count below SMALL_COUNT (zero too) becomes the text "<3". Otherwise the number itself."""
+    return SMALL_TEXT if public and n < SMALL_COUNT else n
+
+
+def protect_table(table: pd.DataFrame, count_columns: list, hides: dict | None = None, value_columns: dict | None = None,
+                  public: bool = True) -> pd.DataFrame:
+    """The public version of an aggregated table (a copy; local mode: the table unchanged).
+
+    count_columns: counts. A count below SMALL_COUNT becomes the text "<3".
+    hides:         {count column: [columns]}. Those columns (shares computed from the count) are emptied where the count is
+                   masked, because a share and the group size would give the hidden count back.
+    value_columns: {value column: count column}. The value is emptied where fewer than VALUE_MIN_TENDERS tenders HAVE a value
+                   (the sum of a few values is close to one single contract). The counts themselves stay.
+    The masks are worked out from the real numbers first; only then do counts become text.
+    """
+    shown = table.copy()
+    if not public:
+        return shown
+    small = {column: shown[column] < SMALL_COUNT for column in count_columns}
+    few_values = {value: shown[count] < VALUE_MIN_TENDERS for value, count in (value_columns or {}).items()}
+    for value, mask in few_values.items():
+        shown[value] = shown[value].astype(float).mask(mask)
+    for count, columns in (hides or {}).items():
+        for column in columns:
+            shown[column] = shown[column].astype(float).mask(small[count])
+    for column, mask in small.items():
+        shown[column] = pd.Series([SMALL_TEXT if flag else value for value, flag in zip(shown[column], mask)],
+                                  index=shown.index, dtype=object)
+    return shown
+
+
+def summary_numbers(row: dict, known_total: float, public: bool) -> dict:
+    """The numbers of the four cards of a selection of tenders (buyer, division, search result).
+
+    row: n_tenders, n_with_value, pct_with_value, n_with_bid_data, pct_with_bid_data (what app.coverage_row returns).
+    Public mode: counts below 3 become "<3", their shares are emptied, and the known value is emptied when fewer than
+    VALUE_MIN_TENDERS tenders have a value. Local mode: the numbers as they are.
+    """
+    nan = float("nan")
+    if not public:
+        return {**row, "known_value_eur": known_total}
+    n_small = row["n_tenders"] < SMALL_COUNT           # a part of a small selection is small too
+    value_small = n_small or row["n_with_value"] < SMALL_COUNT
+    bids_small = n_small or row["n_with_bid_data"] < SMALL_COUNT
+    return {
+        "n_tenders": small_or_number(row["n_tenders"], True),
+        "n_with_value": SMALL_TEXT if value_small else row["n_with_value"],
+        "pct_with_value": nan if value_small else row["pct_with_value"],
+        "n_with_bid_data": SMALL_TEXT if bids_small else row["n_with_bid_data"],
+        "pct_with_bid_data": nan if bids_small else row["pct_with_bid_data"],
+        "known_value_eur": nan if row["n_with_value"] < VALUE_MIN_TENDERS else known_total}
+
+
+def share_caption_numbers(pct_n: float, n: int, pct_value: float, n_valued: int, public: bool) -> tuple:
+    """(share of the year's tenders, share of the year's known value) of a buyer, for the caption under the cards.
+
+    Public mode: the first is emptied when the buyer has fewer than 3 tenders, the second when fewer than
+    VALUE_MIN_TENDERS of them have a value.
+    """
+    nan = float("nan")
+    if not public:
+        return pct_n, pct_value
+    return (nan if n < SMALL_COUNT else pct_n), (nan if n_valued < VALUE_MIN_TENDERS else pct_value)
+
+
+def mask_bars(bars: list, public: bool) -> list:
+    """[(label, value)] for a bar chart. Public mode: a value below SMALL_COUNT gets no bar (0), like the other public charts."""
+    return [(label, 0 if public and value < SMALL_COUNT else value) for label, value in bars]

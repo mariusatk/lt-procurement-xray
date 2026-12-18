@@ -83,14 +83,14 @@ def bar_chart(bars: list[tuple[str, float]], title: str, subtitle: str) -> str:
             f'{lines}{ylabels}<div class="bars">{"".join(columns)}</div></div></div></article>')
 
 
-def share_bars(rows: list[tuple[str, float]], title: str, subtitle: str, foot: str) -> str:
+def share_bars(rows: list[tuple[str, float]], title: str, subtitle: str, foot: str, grey_last: bool = True) -> str:
     """Horizontal bars of shares with FULL names. `rows` = [(label, share in percent)].
     Each name sits above its bar (so it can wrap instead of being cut off) and the percentage is written at its right.
-    Bar length = share on a 0-100 % scale. The last row ("other") is drawn in grey."""
+    Bar length = share on a 0-100 % scale. The last row ("other") is drawn in grey (grey_last=False: all rows alike)."""
     body = []
     for index, (label, share) in enumerate(rows):
         width = max(min(share, 100.0), 0.0)
-        grey = " rest" if index == len(rows) - 1 and len(rows) > 1 else ""
+        grey = " rest" if grey_last and index == len(rows) - 1 and len(rows) > 1 else ""
         body.append(f'<div class="hrow"><div class="hlabel"><span>{esc(label)}</span><b>{lt_number(share, 1)}\u00a0%</b></div>'
                     f'<div class="htrack"><i class="hfill{grey}" style="width:{width:.2f}%"></i></div></div>')
     return (f'<article class="card panel"><div class="panel-head"><h2>{esc(title)}</h2>'
@@ -182,3 +182,51 @@ def html_table(headers: list[str], rows: list[list[str]], numeric: list[bool], t
     return (f'<article class="card panel"><div class="panel-head"><h2>{esc(title)}</h2>'
             f'<span class="subtle">{esc(subtitle)}</span></div>{hint}<div class="table-wrap"><table><thead><tr>{head}</tr>'
             f'</thead><tbody>{body}</tbody></table></div>{foot_html}</article>')
+
+
+def grid_scatter(cells: list[tuple[int, int, int]], n_bins: int, ticks: list[tuple[int, str]], title: str, subtitle: str,
+                 x_title: str, y_title: str, note: str, summary: str) -> str:
+    """A scatter plot made of CELLS: `cells` = [(x bin, y bin, number of tenders)], both axes have the same n_bins bins.
+
+    The darker a cell, the more tenders it holds. The diagonal line is "both values equal". Single tenders are never drawn as
+    points: the caller drops the small cells. `ticks` = [(edge number, text)] label both axes at the edges of the bins.
+    """
+    biggest = max([n for _, _, n in cells] + [1])
+    size = 100.0 / n_bins
+    squares = "".join(
+        f'<i class="gcell" style="left:{x * size:.3f}%;bottom:{y * size:.3f}%;width:{size:.3f}%;height:{size:.3f}%;'
+        f'opacity:{0.18 + 0.82 * math.sqrt(n / biggest):.2f}" title="{lt_number(n, 0)}"></i>' for x, y, n in cells)
+    xticks = "".join(f'<span style="left:{pos * size:.3f}%">{esc(text)}</span>' for pos, text in ticks)
+    yticks = "".join(f'<span style="bottom:{pos * size:.3f}%">{esc(text)}</span>' for pos, text in ticks)
+    return (f'<article class="card panel"><div class="panel-head"><h2>{esc(title)}</h2>'
+            f'<span class="subtle">{esc(subtitle)}</span></div><p class="sr-only">{esc(summary)}</p>'
+            f'<div class="gridplot" aria-hidden="true"><span class="gy-title">{esc(y_title)}</span>'
+            f'<div class="gy-ticks">{yticks}</div><div class="gframe"><i class="gdiag"></i>{squares}</div>'
+            f'<div class="gx-ticks">{xticks}</div><span class="gx-title">{esc(x_title)}</span></div>'
+            f'<p class="plot-note">{esc(note)}</p></article>')
+
+
+STACK_COLOURS = ["#5745b4", "#269b8c", "#e0a82e", "#c4568a", "#8f8aa6"]   # the last one (grey) is for "other / missing"
+
+
+def stacked_bars(rows: list[tuple[str, list[tuple[str, float]]]], legend: list[str], title: str, subtitle: str,
+                 foot: str) -> str:
+    """One horizontal bar per row (for example a year), cut into segments. `rows` = [(row label, [(segment name, percent)])];
+    `legend` = the segment names in colour order. A segment that is missing from a row (hidden small count) is simply not drawn.
+    The numbers are also written out for screen readers; the segments carry their percentage as text when wide enough."""
+    colour = {name: STACK_COLOURS[min(i, len(STACK_COLOURS) - 1)] for i, name in enumerate(legend)}
+    body, spoken = [], []
+    for label, segments in rows:
+        parts = []
+        for name, share in segments:
+            width = max(min(share, 100.0), 0.0)
+            text = f"{lt_number(share, 0)}" if width >= 8 else ""
+            parts.append(f'<i class="seg" style="width:{width:.2f}%;background:{colour.get(name, STACK_COLOURS[-1])}" '
+                         f'title="{esc(name)}: {lt_number(share, 1)} %">{esc(text)}</i>')
+        spoken.append(f"{label}: " + ", ".join(f"{name} {lt_number(share, 1)} %" for name, share in segments))
+        body.append(f'<div class="stack-row"><span class="stack-label">{esc(label)}</span><div class="stack-bar">{"".join(parts)}</div></div>')
+    keys = "".join(f'<span class="stack-key"><i style="background:{colour[name]}"></i>{esc(name)}</span>' for name in legend)
+    return (f'<article class="card panel"><div class="panel-head"><h2>{esc(title)}</h2>'
+            f'<span class="subtle">{esc(subtitle)}</span></div><p class="sr-only">{esc(title + ". " + "; ".join(spoken) + ".")}</p>'
+            f'<div class="stack" aria-hidden="true">{"".join(body)}</div><div class="stack-keys" aria-hidden="true">{keys}</div>'
+            f'<div class="coverage">{esc(foot)}</div></article>')

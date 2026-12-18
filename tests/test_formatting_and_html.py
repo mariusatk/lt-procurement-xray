@@ -103,3 +103,20 @@ def test_log_position_is_logarithmic_and_box_plot_escapes_text():
 def test_count_bars_scale_to_the_largest_count_and_skip_hidden_bins():
     chart = w.count_bars([("a", 50, "50"), ("b", 25, "25"), ("c", None, "<3")], "t", "s", "f")
     assert "width:100.00%" in chart and "width:50.00%" in chart and "width:0.00%" in chart and "&lt;3" in chart
+
+
+def test_grid_scatter_draws_cells_escapes_texts_and_has_a_text_summary():
+    import widgets_html as w
+    html_text = w.grid_scatter([(0, 0, 5), (2, 3, 40)], 4, [(0, "100"), (2, "<b>")], "Title <x>", "sub", "X", "Y", "note",
+                               "summary text")
+    assert html_text.count('class="gcell"') == 2 and html_text.count("\n") == 0
+    assert "<b>" not in html_text and "&lt;b&gt;" in html_text and "Title &lt;x&gt;" in html_text
+    assert 'class="sr-only">summary text' in html_text and 'class="gdiag"' in html_text
+
+
+def test_stacked_bars_escape_texts_skip_nothing_and_list_numbers_for_screen_readers():
+    import widgets_html as w
+    html_text = w.stacked_bars([("2022", [("A <i>", 70.0), ("B", 30.0)])], ["A <i>", "B"], "T", "s", "foot")
+    assert html_text.count('class="seg"') == 2 and html_text.count("\n") == 0
+    assert "<i>" not in html_text.replace('<i class="seg"', "").replace('<i style=', "").replace("</i>", "")
+    assert "2022: A &lt;i&gt; 70,0 %, B 30,0 %" in html_text

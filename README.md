@@ -162,7 +162,7 @@ streamlit run src\app.py            # opens http://localhost:8501; stop with Ctr
 | `audit_flagged.py` | `public_money.db`, raw CSVs | `docs/anomalies/data_quality_audit.md`, `flagged_audit.csv`, table `value_anomaly_audit` | checks the flagged tenders for data-quality patterns |
 | `evaluate_anomalies.py` | `public_money.db` (read-only) | `docs/anomalies/` | how stable and how sensitive that method is |
 | `app.py` | `public_money.db` (read-only), `docs/*.md` (read-only) | nothing | interactive pages with a year selector |
-| `formatting.py`, `widgets_html.py`, `group_stats.py`, `view_state.py` | - | - | helpers of the app (number style, HTML pieces, group tables and CSV text, share-link parameters); imported, not run |
+| `formatting.py`, `widgets_html.py`, `group_stats.py`, `trend_stats.py`, `view_state.py` | - | - | helpers of the app (number style, HTML pieces, group tables and CSV text, share-link parameters); imported, not run |
 
 Details of every rule and every check: [docs/data_sources.md](docs/data_sources.md) and
 [docs/methodology.md](docs/methodology.md).
@@ -289,7 +289,16 @@ closely as Streamlit allows (see "What differs from the mockup" below). Pages (c
    tables.
 2. **Tender search** - filters (buyer, CPV division, method, category, record month, contract value range) and a table
    of tenders with n and coverage. No search in tender titles or descriptions.
-3. **Buyer profile** - counts, known value and CPV mix of one buyer. Buyers are not ranked by any indicator.
+3. **Buyer profile** - counts, known value and CPV mix of one buyer. Buyers are not ranked by any indicator. Below the
+   current-year numbers a section **"Pirkėjo raida per metus"** shows the same buyer over 2020-2024: tenders per year, known contract
+   value and bid-data coverage with n, and the procurement-method and CPV-division composition per year (share only where the
+   buyer has at least 30 tenders that year; 2024 marked as lower coverage), plus a bar chart of the known value per year. Under it
+   a **portfolio by CPV division** (2020-2023 together; 2024 is left out because of its lower coverage) shows, per division, the
+   tenders, the tenders with a contract value (coverage), the known value and its share of the buyer's known value, sorted by
+   tender count or by value. Divisions with fewer than 10 tenders are merged into "other CPV divisions". Hidden values still count
+   in the denominator, so the shares shown can add up to less than 100 %. If one `buyer_id` has different names in different years
+   (the source uses one id for two organisations), the page shows a warning with the names and no portfolio. It describes
+   observed composition only and has its own CSV download.
 4. **CPV division** - one row per 2-digit division. The single-bid share is computed only where at least 30 non-direct
    tenders have bid data; direct awards are excluded from it.
 5. **Statistiniai nuokrypiai** (statistical anomalies) - the method summary and a limits box, number cards (tenders
@@ -304,6 +313,11 @@ closely as Streamlit allows (see "What differs from the mockup" below). Pages (c
    In public mode every count below 3 in the summary tables (zero too) is shown as `<3`, and the share of a row with a hidden
    count as an en dash; the groups table shows only the median and the group size, not the lower / upper bound or the
    spread (they would let a reader find the flagged values). The local full mode shows exact counts and all columns.
+   **Two rules for small numbers apply to every page in public mode** (cards, tables, captions, bar charts and CSV downloads;
+   `src/public_view.py`, `docs/methodology.md` section 8): a count below 3 (zero too) is shown as `<3`, and a value (sum of
+   contract values) is shown only when at least **10 tenders with a value** stand behind it, otherwise it is an en dash (the
+   count of tenders stays visible). The tender search lists one row per tender and is the one exception; its summary cards follow
+   the rules. Local mode shows exact numbers.
    In public mode the page does not even keep the id column in memory (`load_anomalies(with_ids=False)` drops it right
    after reading). With `PUBLIC_MODE=0` the page also shows the two tender-level tables (without and with a pattern; ids
    and numbers only, no buyer names or titles, ordered by year and id) and the CSV download.
@@ -326,18 +340,29 @@ closely as Streamlit allows (see "What differs from the mockup" below). Pages (c
    statistical anomaly, coverage, `<3` and others). Each entry separates the official legal meaning (or says we do not examine
    it) from how this app uses the word. Small "ⓘ" buttons next to key terms on the other pages open a short explanation and
    link here.
-10. **Metodika** (methodology) and 11. **Duomenų šaltiniai** (data sources) - the two project documents
+10. **Sezoniškumas** (seasonality) - tenders per month and year by *record date* (the source field `record_date`, whose meaning
+    the source does not document: it is not stated to be the purchase, contract or spending date), optionally for one CPV
+    division or method. Cells show n and the month's share of that year's tenders in the selected group.
+11. **Numatoma ir sutarties vertė** (estimated vs contract value) - only tenders with both values above 0 (n and share of all
+    tenders shown). A scatter plot made of grid cells (single tenders are never drawn; cells under 3 tenders are hidden in
+    public mode) with the equality line, bands of the percentage difference `(contract - estimated) / estimated`, and median and
+    quartiles by CPV division and method (groups under 30 such tenders: "maža imtis"). Repeated lot values and scope changes can
+    affect the difference; the data do not say why values differ.
+12. **Duomenų istorijos** (data stories) - five short stories computed from the data (tenders and value coverage per year, method
+    mix, share of known value by CPV division, how often bid data exists, goods/services/works mix). Each has a question, chart,
+    explanation, n and coverage, limitation and source line. Cross-year stories use 2020-2023 only.
+13. **Metodika** (methodology) and 14. **Duomenų šaltiniai** (data sources) - the two project documents
    [docs/methodology.md](docs/methodology.md) and [docs/data_sources.md](docs/data_sources.md), shown read-only (never
    edited by the app). The documents are **English only**; the page has a short Lithuanian summary and says so. Links
    to other files inside the documents are shown as plain text because they would not work in the app.
 
 **Starting points, share links and CSV exports.**
-- The overview has "Klausimai, nuo kurių galite pradėti": six buttons that open the right page with the year, division, method or
+- The overview has "Klausimai, nuo kurių galite pradėti": ten buttons that open the right page with the year, division, method or
   category already chosen. The numbers, coverage and limits stay visible on the target page.
 - **Share links:** the page, the year and the main filters are kept in the address (`?year=2022&direct=1` and similar), so a copied
   link opens the same view. Only these choices are stored; nothing else (no search text, no buyer names, no ids). Unknown or
   invalid values are ignored and the defaults are used. A "Dalintis šiuo vaizdu" button under each page shows the link.
-- **CSV exports** (pages 6-8): an aggregated download with `;` as separator, UTF-8 with BOM. The first lines give the page, date,
+- **CSV exports** (pages 6-8 and 10-12, and the buyer timeline): an aggregated download with `;` as separator, UTF-8 with BOM. The first lines give the page, date,
   period, selected filters, n and coverage of the year, source and licence, method note, limits and the small-count rule;
   the tables follow. No tender ids. In public mode counts below 3 are written `<3` and their share is left empty.
 
@@ -351,7 +376,7 @@ Lithuanian letters correctly). CPV divisions use their official Lithuanian names
 name is shown as its code only.
 
 **Code layout of the app.** `src/app.py` (pages and data loading), `src/ui_texts.py` (all visible words),
-`src/formatting.py` (number and empty-value style; no Streamlit, tested), `src/group_stats.py` (group tables for pages 6-8 and the CSV text; no Streamlit, tested), `src/view_state.py` (reads and writes the share-link parameters safely; no Streamlit, tested), `src/widgets_html.py` (cards, column chart,
+`src/formatting.py` (number and empty-value style; no Streamlit, tested), `src/group_stats.py` (group tables for pages 6-8 and the CSV text; no Streamlit, tested), `src/trend_stats.py` (buyer timeline, seasonality, estimated-vs-contract and story calculations; no Streamlit, tested), `src/view_state.py` (reads and writes the share-link parameters safely; no Streamlit, tested), `src/widgets_html.py` (cards, column chart,
 share bars, dot plot and table as small HTML pieces; every text is escaped; tested), `src/style.css`.
 
 **What differs from the mockup.** The mockup has no language switch in the app: there is none, because only Lithuanian

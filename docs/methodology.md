@@ -105,3 +105,27 @@ conclusions in `docs/analysis/comparison.md`, and not compared with the other ye
   small).
 - **Personal data (GDPR).** No supplier data is loaded. The free-text columns of tenders (title, description) may
   contain names of people and are not shown anywhere in the app or the reports.
+
+## 8. Small numbers in the public version
+
+The public app (public mode, the default) reads only the small public database. To keep groups of a few tenders from being
+read one by one, two rules apply to every table, card, caption and chart that counts or sums tenders:
+
+- **Counts below 3 are shown as "<3".** This includes zero. A share that would give the hidden count back (the
+  count divided by a known total) is left empty ("-"). Bar charts draw no bar for a value below 3.
+- **A value (a sum of contract values) is shown only when at least 10 tenders of the group have a value.** The sum of a
+  few values is close to one single contract. The count of tenders stays visible, so the reader can see why the value is
+  missing. Shares of the known value use the whole known value of the buyer as the denominator, including hidden
+  values, so the shares that are shown can add up to less than 100 %.
+
+The same threshold of 10 decides which CPV divisions of a buyer get their own row: divisions with fewer than 10 tenders
+are merged into "other CPV divisions" (their counts still add up). The buyer portfolio covers 2020-2023 together; 2024 is
+shown only in the yearly timeline because its coverage is lower (see section 6).
+
+Local mode (`PUBLIC_MODE=0`, full database on one's own machine) shows exact numbers. The tender search lists one row per
+tender and is not masked, because one row is one tender; its summary cards follow the rules above. The anomaly page shows
+its overall totals exact (aggregate only) and masks the counts of single groups.
+
+These rules describe what is shown, not what is true: they hide small numbers, they do not correct them. A buyer's
+portfolio is a description of recorded tenders, not an assessment of the buyer.
+

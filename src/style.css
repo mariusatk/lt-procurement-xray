@@ -179,3 +179,27 @@ div[data-testid="stVerticalBlockBorderWrapper"] { background: #fff; border-radiu
     [data-testid="stHeader"] *:focus-visible { outline-color: #d6ceff !important; }
     [data-testid="stMainBlockContainer"], .block-container { padding: 4rem 1rem 2rem 1rem; }
 }
+
+/* ---- binned scatter plot (estimated vs contract value) ------------------------------------------------------- */
+.gridplot { position: relative; max-width: 560px; margin: 4px auto 6px; padding: 24px 0 46px 74px; }
+.gframe { position: relative; aspect-ratio: 1 / 1; border: 1px solid #d9d5e8; background: #fbfaff; }
+.gdiag { position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), #25233a 50%, transparent calc(50% + 1px)); opacity: .55; }
+.gcell { position: absolute; background: #5745b4; border: 1px solid #fbfaff; box-sizing: border-box; }
+.gx-ticks, .gy-ticks { position: absolute; font-size: 12px; color: #5f5b75; }
+.gx-ticks { left: 74px; right: 0; bottom: 20px; height: 18px; }
+.gx-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; top: 0; }
+.gy-ticks { left: 0; width: 68px; top: 24px; bottom: 46px; }
+.gy-ticks span { position: absolute; right: 0; transform: translateY(50%); white-space: nowrap; text-align: right; }
+.gx-title { position: absolute; bottom: 0; left: 74px; right: 0; text-align: center; font-size: 12px; color: #3e3a55; }
+.gy-title { position: absolute; top: 0; left: 0; font-size: 12px; color: #3e3a55; }
+@media (max-width: 640px) { .gridplot { padding-left: 58px; } .gx-ticks, .gx-title { left: 58px; } .gy-ticks { width: 54px; } }
+
+/* ---- stacked bars (data stories) ---------------------------------------------------------------------------- */
+.stack { display: grid; gap: 10px; padding: 4px 2px; }
+.stack-row { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
+.stack-label { font-size: 13px; color: #3e3a55; }
+.stack-bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; background: #f0eef7; }
+.seg { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-style: normal; font-weight: 650; min-width: 0; overflow: hidden; }
+.stack-keys { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 2px 2px; font-size: 12px; color: #3e3a55; }
+.stack-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 640px) { .stack-row { grid-template-columns: 1fr; gap: 3px; } }

@@ -34,6 +34,258 @@ TEXTS = {
         "error.no_database": ("Duomenų bazė nerasta. Pirmiausia ją sukurkite: paleiskite "
                               "`python src/build_database.py` (žr. README.md)."),
 
+        # ------------------------------------------------------------------ buyer profile: timeline and portfolio
+        "bh.title": "Pirkėjo raida per metus",
+        "bh.intro": ("Kaip pasirinkto pirkėjo pirkimų skaičius, žinoma sutarčių vertė, pirkimo būdai ir CPV skyriai "
+                     "atrodo kiekvienais metais."),
+        "bh.what": ("Kiek pirkimų šis pirkėjas turi kiekvienais metais, kokia jų dalis turi sutarties vertę ir "
+                    "pasiūlymų duomenis, kokią dalį sudaro skirtingi pirkimo būdai ir CPV skyriai."),
+        "bh.how": ("Skaičiuojami pirkimai pagal įrašo datos metus. Žinoma vertė – tik esamų sutarčių verčių suma. "
+                   "Pirkimo būdo ir CPV skyriaus dalis – dalis nuo to pirkėjo tų metų pirkimų. Metais, kai pirkėjas turi "
+                   "mažiau nei {min_n} pirkimų, dalys nerodomos („maža imtis“). Lyginama tik to paties pirkėjo sudėtis."),
+        "bh.not": ("Tai stebima sudėtis. Ji nerodo, kodėl ji keitėsi: pokyčiai gali atspindėti biudžetus, pareigų "
+                   "pasikeitimus, pirkimų sujungimą ar suskaidymą arba tai, kaip pildomi duomenys. Žinoma vertė nėra "
+                   "visa pirkėjo išleista suma, o pirkėjų tarpusavyje šis puslapis nelygina."),
+        "bh.limits_title": "Apribojimai",
+        "bh.limit_1": ("Žinoma sutarties vertė yra tik daliai pirkimų; aprėptis (n ir dalis) rodoma kiekvienais metais. "
+                       "Metai skaičiuojami pagal įrašo datą, ne pagal sutarties ar mokėjimo datą."),
+        "bh.limit_2": "Metų, kuriais pirkėjas turi mažiau nei {min_n} pirkimų, dalys nerodomos („maža imtis“).",
+        "bh.limit_3": ("Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“, o greta jų dalys "
+                       "ir sumos nerodomos. 2024 m. aprėptis mažesnė, todėl jie nelyginami su kitais metais."),
+        "bh.by_year": "Pirkimai pagal metus",
+        "bh.by_year_note": ("{flagged} m. duomenų aprėptis mažesnė (žvaigždutė diagramoje), todėl jie rodomi tik aprėpčiai "
+                            "pamatyti ir nelyginami su ankstesniais metais."),
+        "bh.chart_title": "Pirkimų skaičius pagal metus",
+        "bh.chart_subtitle": "pagal įrašo datą · * {flagged} m. – mažesnė aprėptis",
+        "bh.method_title": "Pirkimo būdų sudėtis",
+        "bh.cpv_title": "CPV skyrių sudėtis",
+        "bh.composition_note": ("Langelyje – pirkimų skaičius ir (skliaustuose) dalis nuo to pirkėjo tų metų pirkimų. "
+                                "Metais, kai pirkėjas turi mažiau nei {min_n} pirkimų, dalis nerodoma („maža imtis“). "
+                                "Rodomi didžiausi skyriai, likę sudėti į „Kiti CPV skyriai“."),
+        "bh.change_note": ("Sudėties pokyčiai tarp metų gali atspindėti biudžetus, pareigų pasikeitimus ar tai, kaip "
+                           "užpildyti duomenys; šie skaičiai priežasčių nerodo ir nėra vertinimas."),
+        "bh.other": "Kiti CPV skyriai",
+        "bh.col_year": "Metai",
+        "bh.col_known": "Žinoma sutarčių vertė, EUR",
+        "bh.col_share": "Dalis nuo metų pirkimų, %",
+        "bh.col_year_total": "Pirkimų tais metais",
+        "bh.value_chart_title": "Žinoma sutarčių vertė pagal metus",
+        "bh.value_chart_subtitle": "tūkst. EUR · * {flagged} m. – mažesnė aprėptis",
+        "bh.value_chart_note": ("Stulpelis rodo tik esamų sutarčių verčių sumą, ne visą pirkėjo išleistą sumą. Metai be žinomos "
+                                "vertės (arba, viešoje versijoje, su mažiau nei {n} verčių) rodomi be stulpelio – tai ne „nulis eurų“. "
+                                "{flagged} m. aprėptis mažesnė, todėl jie su kitais metais nelyginami."),
+        "bh.value_coverage": "Pirkimai su žinoma verte (iš visų to pirkėjo pirkimų tais metais): {items}.",
+        "bh.value_of": "iš",
+        "pf.title": "Pirkėjo portfelis pagal CPV skyrius",
+        "pf.period": ("Laikotarpis: {first}–{last} m. kartu. {flagged} m. į portfelį neįtraukti (mažesnė aprėptis). "
+                      "Skyrius – pirkimo CPV skyrius, kaip jis įrašytas duomenyse."),
+        "pf.totals": ("Visas portfelis šiuo laikotarpiu: {n} pirkimų, iš jų {n_value} su žinoma sutarties verte; "
+                      "žinoma vertė {value} EUR."),
+        "pf.tab_count": "Didžiausi pagal pirkimų skaičių",
+        "pf.tab_value": "Didžiausi pagal žinomą vertę",
+        "pf.col_n": "Pirkimai (dalis nuo pirkėjo pirkimų)",
+        "pf.col_value_n": "Su žinoma verte (aprėptis skyriuje)",
+        "pf.col_value": "Žinoma vertė, EUR",
+        "pf.col_share": "Dalis nuo žinomos vertės, %",
+        "pf.col_name": "Pavadinimas to metų šaltinio faile",
+        "pf.denominator_note": ("Paslėptos vertės vis tiek įskaičiuotos į bendrą pirkėjo žinomą vertę (vardiklį), todėl "
+                                "rodomų dalių suma gali būti mažesnė nei 100 %."),
+        "pf.small_note": ("Skyriai, kuriuose yra mažiau nei {min_n} pirkimų, sudėti į „Kiti CPV skyriai“. Žinoma vertė "
+                          "nerodoma, kai mažiau nei {min_n} pirkimų turi sutarties vertę („–“). Tai aprašomoji sudėtis, "
+                          "ne vertinimas."),
+        "pf.too_small": ("Šis pirkėjas per {first}–{last} m. turi mažiau nei {min_n} pirkimų (maža imtis), todėl portfelis "
+                         "nerodomas."),
+        "pf.names_changed": ("Šaltinio faile šis pirkėjo identifikatorius skirtingais metais turi skirtingus pavadinimus "
+                             "(žr. lentelę). Tai gali būti skirtingos organizacijos, todėl portfelis nerodomas: jis sumaišytų "
+                             "jų pirkimus. Metų raida aukščiau rodoma tokia, kokia yra šaltinyje, ir tarp metų jos "
+                             "lyginti negalima."),
+        "export.name_buyer": "pirkejo_raida.csv",
+        "export.period_buyer": "{first}–{last} m. (pagal įrašo datą)",
+        "export.filters_buyer": "Pirkėjas: {buyer}",
+        "export.n_line_buyer": "pirkėjo pirkimų per visus metus: {n}",
+
+        # ------------------------------------------------------------------ page: seasonality
+        "page.seasonality": "Sezoniškumas",
+        "sea.title": "Pirkimų sezoniškumas pagal įrašo datą",
+        "sea.intro": "Kiek pirkimų įrašyta kiekvieną mėnesį, kiekvienais metais; pagal CPV skyrių ar pirkimo būdą.",
+        "sea.what": ("Kiek pirkimų yra su kiekvieno mėnesio įrašo data, kokią dalį tai sudaro nuo tų metų pirkimų ir kokia "
+                     "dalis pirkimų pateko į pasirinktą grupę (n ir aprėptis)."),
+        "sea.how": ("Mėnuo imamas iš įrašo datos (laukas „record_date“). Langelyje – pirkimų skaičius ir dalis nuo tų pačių "
+                    "metų pirkimų pasirinktoje grupėje, todėl skirtingo dydžio metai lyginami pagal dalis. Metais, kai grupėje "
+                    "yra mažiau nei {min_n} pirkimų, dalys nerodomos („maža imtis“)."),
+        "sea.not": ("Tai ne pirkimo, sutarties ar išlaidų data: šaltinis įrašo datos reikšmės nepaaiškina. Daug ar mažai "
+                    "įrašų mėnesį nerodo jokių tikslų ar priežasčių; mėnesių skirtumai gali atsirasti dėl to, kaip ir kada "
+                    "įrašai sukurti ar užpildyti."),
+        "sea.limits_title": "Apribojimai",
+        "sea.limit_1": ("Mėnuo – pagal įrašo datą, ne pagal pirkimo, sutarties ar išlaidų datą; šaltinis šios datos "
+                        "reikšmės neapibrėžia."),
+        "sea.limit_2": "Metų, kuriais pasirinktoje grupėje yra mažiau nei {min_n} pirkimų, dalys nerodomos („maža imtis“).",
+        "sea.limit_3": ("Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“, o greta jų dalys "
+                        "nerodomos."),
+        "sea.limit_4": "2024 m. aprėptis mažesnė, todėl jo mėnesių dalys su kitais metais nelyginamos.",
+        "sea.division": "CPV skyrius",
+        "sea.method": "Pirkimo būdas",
+        "sea.all": "Visi",
+        "sea.n_line": ("{year} m.: pasirinktoje grupėje {n} pirkimų – {pct} iš {total} to metų pirkimų. Su įrašo data: "
+                       "{dated}."),
+        "sea.small": "Pasirinktoje grupėje yra tik {n} pirkimų (mažiau nei {min_n}): maža imtis, dalys nerodomos.",
+        "sea.chart_title": "Pirkimai pagal įrašo mėnesį",
+        "sea.chart_subtitle": "{year} m. · pirkimų skaičius",
+        "sea.table_title": "Mėnesiai ir metai",
+        "sea.table_note": ("Langelyje – pirkimų skaičius ir (skliaustuose) dalis nuo tų metų pirkimų pasirinktoje grupėje. "
+                           "Dalys nerodomos, kai grupėje tais metais yra mažiau nei {min_n} pirkimų. {flagged} m. aprėptis "
+                           "mažesnė: stulpelis rodomas tik pamatyti, bet nelyginamas."),
+        "sea.col_month": "Mėnuo",
+        "sea.total": "Iš viso",
+        "sea.col_share": "Dalis nuo metų pirkimų, %",
+        "sea.col_year_total": "Pirkimų tais metais",
+        "sea.not_motives": ("Didesnis ar mažesnis mėnesio skaičius nerodo motyvų ar priežasčių; mėnuo čia – įrašo data, ne "
+                            "pirkimo ar išlaidų laikas."),
+        "export.name_seasonality": "sezoniskumas_{year}.csv",
+        "export.period_all": "{first}–{last} m. (pagal įrašo datą)",
+        "export.filters_seasonality": "Rodomi metai: {year}; CPV skyrius: {division}; pirkimo būdas: {method}",
+        "gl.record_date.term": 'Įrašo data',
+        "gl.record_date.plain": 'Šaltinio duomenų įrašo data.',
+        "gl.record_date.legal": 'Šaltinis šios datos reikšmės neapibrėžia (dokumentuotos reikšmės nėra); mes jos neaiškiname.',
+        "gl.record_date.app": 'Mėnesių ir metų skaičiavimai remiasi šia data. Ji nebūtinai yra pirkimo, sutarties ar išlaidų data, todėl mėnesių skirtumų nesieiname su jokiomis priežastimis.',
+        "gl.seasonality.term": 'Sezoniškumas',
+        "gl.seasonality.plain": 'Kaip pirkimų skaičius pasiskirsto per metų mėnesius.',
+        "gl.seasonality.legal": 'Statistinė sąvoka, ne teisinė.',
+        "gl.seasonality.app": 'Rodome mėnesio dalį nuo tų metų pirkimų pagal įrašo datą. Tai aprašymas; jis nerodo, kodėl mėnesių skaičiai skiriasi.',
+
+        # ------------------------------------------------------------------ page: estimated vs contract value
+        "page.estimates": "Numatoma ir sutarties vertė",
+        "est.title": "Numatoma ir sutarties vertė",
+        "est.intro": "Kaip skiriasi pirkimo numatoma vertė ir sutarties vertė tuose pirkimuose, kuriuose yra abi.",
+        "est.what": ("Kiek pirkimų turi ir numatomą, ir sutarties vertę (n ir dalis nuo visų metų pirkimų), kur tos vertės "
+                     "išsidėsto ir kokiu procentu sutarties vertė skiriasi nuo numatomos."),
+        "est.how": ("Imami tik pirkimai, kuriuose abi vertės didesnės už nulį. Skirtumas = (sutarties vertė − numatoma "
+                    "vertė) / numatoma vertė × 100 %. Rodoma mediana ir kvartiliai; grupėms, kuriose mažiau nei {min_n} "
+                    "tokių pirkimų, statistikos nėra („maža imtis“). Lyginama tik pagal pasirinktus metus ir grupes."),
+        "est.not": ("Šaltinio duomenys nerodo, kodėl vertės skiriasi. Skirtumą gali lemti pasikartojančios pirkimo dalių "
+                    "vertės, pasikeitęs pirkimo apimties ar dalių skaičius, įvairių lėšų ar laikotarpių sumos ir kitos "
+                    "aplinkybės. Tai nėra vertinimas, ar pirkimas buvo geras ar blogas."),
+        "est.limits_title": "Apribojimai",
+        "est.limit_1": ("Abi vertės yra tik daliai pirkimų; skaičiai aprašo tik juos (n ir aprėptis – po puslapio antrašte)."),
+        "est.limit_2": ("Pasikartojančios dalių vertės ir apimties pasikeitimai gali paveikti skirtumą; duomenys nenustato, "
+                        "kodėl vertės skiriasi."),
+        "est.limit_3": "Grupės, turinčios mažiau nei {min_n} pirkimų su abiem vertėmis, pažymimos kaip maža imtis.",
+        "est.limit_4": ("Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“; diagramoje "
+                        "rodomi tik langeliai, kuriuose yra bent {n} pirkimai, o ne pavieniai pirkimai."),
+        "est.n_line": ("{year} m.: abi vertės yra {pairs} pirkimų – {pct} iš {total} to metų pirkimų. Sutarties vertė "
+                       "žinoma {contract} pirkimų, numatoma – {estimated}."),
+        "est.small": "Pirkimų su abiem vertėmis yra tik {n} (mažiau nei {min_n}): maža imtis, statistika nerodoma.",
+        "est.card_pairs": "Pirkimai su abiem vertėmis",
+        "est.card_pairs_help": "Pirkimai, kuriuose numatoma ir sutarties vertės yra didesnės už nulį.",
+        "est.card_pairs_foot": "{pct} iš {total} pirkimų",
+        "est.card_median": "Mediana: sutarties vertė palyginti su numatoma",
+        "est.card_median_help": "Vidurinis skirtumas: pusė pirkimų turi mažesnį, pusė – didesnį skirtumą.",
+        "est.card_median_foot": "n = {n}; ne visi pirkimai",
+        "est.card_range": "Vidurinė pusė pirkimų",
+        "est.card_range_help": "Nuo apatinio iki viršutinio kvartilio.",
+        "est.card_range_foot": "apatinis … viršutinis kvartilis",
+        "est.plot_title": "Numatoma ir sutarties vertė",
+        "est.plot_subtitle": "{year} m. · n = {n} · langelių tamsumas – pirkimų skaičius",
+        "est.axis_x": "Numatoma vertė, € (logaritminė ašis)",
+        "est.axis_y": "Sutarties vertė, € (logaritminė ašis)",
+        "est.plot_note": ("Įstrižainė – abi vertės lygios. Pirkimai sugrupuoti į langelius, kad nebūtų rodomi pavieniai "
+                          "pirkimai; langeliai, kuriuose yra mažiau nei {n} pirkimų, nerodomi. Ašys logaritminės."),
+        "est.plot_summary": "Diagrama rodo {n} pirkimų (langeliuose matoma {shown}); įstrižainė žymi lygias vertes.",
+        "est.bands_title": "Kaip skiriasi sutarties ir numatoma vertė",
+        "est.bands_subtitle": "{year} m. · pirkimų skaičius pagal procentinio skirtumo intervalą",
+        "est.bands_foot": "n = {n} pirkimų su abiem vertėmis iš {total} pirkimų. Skliaustuose – dalis nuo tų {n}.",
+        "est.band_down_open": "sutarties vertė mažesnė {a} % ar daugiau",
+        "est.band_down": "sutarties vertė mažesnė {a}–{b} %",
+        "est.band_equal": "beveik vienodos (±{a} %)",
+        "est.band_up": "sutarties vertė didesnė {a}–{b} %",
+        "est.band_up_open": "sutarties vertė didesnė {a} % ar daugiau",
+        "est.by_division": "Pagal CPV skyrių ({year} m.)",
+        "est.by_method": "Pagal pirkimo būdą ({year} m.)",
+        "est.group_note": ("Rodoma mediana ir kvartiliai tik grupėms, turinčioms ne mažiau kaip {min_n} pirkimų su abiem "
+                           "vertėmis; eilutės pagal tokių pirkimų skaičių, tai ne reitingas. Teigiamas skirtumas – sutarties "
+                           "vertė didesnė už numatomą, neigiamas – mažesnė."),
+        "est.col_pairs": "Su abiem vertėmis",
+        "est.col_median": "Mediana",
+        "est.col_q1": "Apatinis kvartilis",
+        "est.col_q3": "Viršutinis kvartilis",
+        "est.col_band": "Skirtumo intervalas",
+        "est.col_share": "Dalis nuo pirkimų su abiem vertėmis, %",
+        "est.not_why": ("Šie skaičiai rodo, kaip vertės skiriasi, bet ne kodėl. Skirtumą gali paveikti pasikartojančios "
+                        "dalių vertės ir apimties pasikeitimai; tai ne vertinimas ir ne išvada apie pirkėją ar tiekėją."),
+        "export.name_estimates": "numatoma_ir_sutarties_verte_{year}.csv",
+        "gl.difference.term": 'Procentinis skirtumas',
+        "gl.difference.plain": 'Kiek procentų sutarties vertė didesnė ar mažesnė už numatomą vertę.',
+        "gl.difference.legal": 'Statistinė sąvoka, ne teisinė; mes nevertiname, ar skirtumas atitinka teisės aktus.',
+        "gl.difference.app": 'Skaičiuojame (sutarties vertė − numatoma vertė) / numatoma vertė × 100 % pirkimams, kuriuose abi vertės yra. Skirtumą gali paveikti pasikartojančios dalių vertės ir apimties pasikeitimai; duomenys nenurodo skirtumo priežasties.',
+
+        # ------------------------------------------------------------------ page: data stories
+        "page.stories": "Duomenų istorijos",
+        "story.title": "Duomenų istorijos",
+        "story.intro": "Penki trumpi aprašymai, kaip pasikeitė viešųjų pirkimų duomenys; visi skaičiai apskaičiuoti iš duomenų.",
+        "story.what": ("Penkis paprastus klausimus apie duomenis, kiekvienam – diagramą, trumpą paaiškinimą, n, aprėptį ir "
+                       "apribojimą."),
+        "story.how": ("Visi skaičiai skaičiuojami iš to paties duomenų rinkinio kaip kituose puslapiuose. Metų palyginimuose "
+                      "naudojami tik metai be įspėjimo apie mažesnę aprėptį; grupės, turinčios mažiau nei {min_n} pirkimų, "
+                      "nerodomos („maža imtis“)."),
+        "story.not": ("Istorijos aprašo, kas matoma duomenyse, bet nepaaiškina priežasčių. Pokyčiai gali atspindėti "
+                      "biudžetus, taisykles, pirkimų sujungimą ar suskaidymą arba tai, kaip pildomi duomenys; jie nėra "
+                      "vertinimas ir nesako nieko apie atskirus pirkėjus ar tiekėjus."),
+        "story.limits_title": "Apribojimai",
+        "story.limit_1": ("Tai aprašomoji statistika iš viešųjų duomenų; ne visi pirkimai turi sutarties vertę ar pasiūlymų "
+                          "duomenis (aprėptis – po kiekviena istorija)."),
+        "story.limit_2": ("Metų palyginimuose nėra mažesnės aprėpties metų; grupės, turinčios mažiau nei {min_n} pirkimų, "
+                          "nerodomos."),
+        "story.limit_3": ("Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“ arba nerodomi, kad "
+                          "iš dalių nebūtų galima atkurti pavienių pirkimų."),
+        "story.question_label": "Klausimas:",
+        "story.n_label": "n ir aprėptis:",
+        "story.limit_label": "Apribojimas:",
+        "story.source": ("Šaltinis: OpenTender Lietuva per Open Contracting Partnership duomenų registrą (CC BY-NC-SA 4.0); "
+                         "skaičiai apskaičiuoti šiame projekte."),
+        "story.share_sub": "dalis nuo to metų pirkimų, %",
+        "story.share_foot": ("Kiekvienas stulpelis – vieni metai (100 %). Segmento skaičius – dalis, %. Nerodomi segmentai, "
+                             "kurių pirkimų labai mažai."),
+        "story.col_value_share": "Dalis nuo žinomos vertės, %",
+        "story.s1_title": "Pirkimų skaičius ir sutarties vertės aprėptis {first}–{last} m.",
+        "story.s1_question": "Kiek pirkimų užregistruota kiekvienais metais ir kiek jų turi sutarties vertę?",
+        "story.s1_chart": "Pirkimų skaičius pagal metus, {first}–{last} m.",
+        "story.s1_chart_sub": "pagal įrašo datą",
+        "story.s1_text": ("{first} m. užregistruota {n1} pirkimų, {last} m. – {n2} (pokytis {change}). Sutarties vertė buvo "
+                          "žinoma {p1} pirkimų {first} m. ir {p2} {last} m. Tai aprašymas; priežasčių skaičiai nerodo."),
+        "story.s1_limit": "Skaičiuojama pagal įrašo datos metus; sutarties vertė žinoma ne visiems pirkimams.",
+        "story.s2_title": "Pirkimo būdų sudėtis {first}–{last} m.",
+        "story.s2_question": "Kokią pirkimų dalį sudaro atviri, riboti ir tiesioginiai pirkimai?",
+        "story.s2_chart": "Pirkimo būdų dalys pagal metus",
+        "story.s2_text": ("Didžiausią dalį {last} m. sudarė „{group}“: {a} pirkimų {first} m. ir {b} {last} m. Sudėtis rodo, "
+                          "kaip pirkimai suskirstyti pagal pirkimo būdą, ir nevertina, ar būdas buvo tinkamas."),
+        "story.s2_limit": ("Pirkimo būdas imamas iš šaltinio lauko; tiesioginis pirkimas nėra konkurencinė procedūra, o dalis "
+                           "pirkimų neturi nurodyto būdo."),
+        "story.s3_title": "Kaip žinoma sutarčių vertė pasiskirsto tarp CPV skyrių ({year} m.)",
+        "story.s3_question": "Kuriems CPV skyriams tenka didžiausia žinomos sutarčių vertės dalis?",
+        "story.s3_chart": "Žinomos sutarčių vertės dalys pagal CPV skyrių",
+        "story.s3_chart_sub": "{year} m. · dalis nuo žinomos vertės, %",
+        "story.s3_foot": ("Į dalis įtraukta {n} pirkimų su žinoma sutarties verte iš {total} pirkimų. Šešios didžiausios "
+                          "grupės, likusios – pilka."),
+        "story.s3_text": ("{year} m. didžiausią žinomos sutarčių vertės dalį ({pct}) sudarė CPV skyrius „{group}“ "
+                          "({n} pirkimų su žinoma verte). Dalis rodo, kaip pasiskirsto žinoma vertė, o ne visos išlaidos."),
+        "story.s3_limit": ("Skaičiuojama tik iš pirkimų su žinoma sutarties verte; vertė neatitaisyta infliacijai ir gali "
+                           "apimti pasikartojančias dalių vertes."),
+        "story.s4_title": "Kaip dažnai yra elektroninių pasiūlymų duomenų",
+        "story.s4_question": "Kuriems pirkimams yra elektroninių pasiūlymų duomenys ir ar ši dalis keitėsi?",
+        "story.s4_chart": "Pirkimų su pasiūlymų duomenimis dalis pagal metus",
+        "story.s4_chart_sub": "dalis nuo visų metų pirkimų, %",
+        "story.s4_foot": "Mažesnės aprėpties metai pateikti tik informacijai ir nelyginami: {flagged}.",
+        "story.s4_text": ("Elektroninių pasiūlymų duomenys buvo {a} pirkimų {first} m. ir {b} {last} m. Tai aprėpties, "
+                          "o ne konkurencijos rodiklis: trūkstami duomenys nepaaiškina, kodėl jų nėra."),
+        "story.s4_limit": "Duomenų nebuvimas nereiškia nieko apie pirkimo eigą; jis rodo tik šaltinio užpildymą.",
+        "story.s5_title": "Prekių, paslaugų ir darbų sudėtis {first}–{last} m.",
+        "story.s5_question": "Kiek pirkimų yra prekių, paslaugų ir darbų kategorijose?",
+        "story.s5_chart": "Pagrindinės kategorijos dalys pagal metus",
+        "story.s5_text": ("Didžiausią dalį {last} m. sudarė kategorija „{group}“: {a} {first} m. ir {b} {last} m. pirkimų. "
+                          "Tai pirkimų skaičiaus, o ne vertės sudėtis."),
+        "story.s5_limit": "Kategorija imama iš šaltinio lauko; dalis pirkimų jos neturi ir rodoma atskirai.",
+        "export.name_stories": "duomenu_istorijos_{year}.csv",
+
         # ------------------------------------------------------------------ pages (names in the sidebar)
         "page.overview": "Apžvalga",
         "page.search": "Pirkimų paieška",
@@ -128,6 +380,7 @@ TEXTS = {
         "units.billion": "mlrd. €",
         "units.million": "mln. €",
         "units.eur": "€",
+        "units.thousand": "tūkst. €",
 
         # ------------------------------------------------------------------ overview: charts
         "monthly.title": "Pirkimai pagal įrašo mėnesį",
@@ -478,6 +731,10 @@ TEXTS = {
         "guide.method_single_bid": "Kuo skiriasi vieno pasiūlymo dalis tarp pirkimo būdų?",
         "guide.one_bid_share": "Kokia pirkimų dalis turi vieną elektroninį pasiūlymą (visi būdai, pagal metus)?",
         "guide.goods_values": "Kokios būna prekių pirkimų sutarčių vertės?",
+        "guide.season": "Kaip pirkimų įrašai pasiskirsto per metų mėnesius?",
+        "guide.estimate_gap": "Kaip sutarties vertė skiriasi nuo numatomos vertės?",
+        "guide.method_mix": "Kaip keitėsi pirkimo būdų sudėtis 2020–2023 m.?",
+        "guide.bid_data_story": "Kaip dažnai yra elektroninių pasiūlymų duomenų?",
 
         # ------------------------------------------------------------------ share links
         "share.title": "Dalintis šiuo vaizdu",
@@ -660,6 +917,10 @@ TEXTS = {
         "summary.foot_n": "{pct} nuo visų {total} pirkimų",
         "summary.foot_of": "{n} iš {total} pirkimų",
         "summary.foot_known": "Tik pirkimams su žinoma verte",
+        "summary.value_hidden": ("Vertė nerodoma: mažiau nei {min_n} šių pirkimų turi sutarties vertę, o tokių verčių suma "
+                                 "beveik sutaptų su pavienėmis sutartimis."),
+        "public.small_note": ("Viešoje versijoje skaičiai, mažesni nei {n} (taip pat nulis), rodomi kaip „<{n}“, o vertė "
+                              "rodoma tik tada, kai sutarties vertę turi bent {min_n} pirkimų („–“ = nerodoma)."),
         "month.abbr": "Sau|Vas|Kov|Bal|Geg|Bir|Lie|Rgp|Rgs|Spa|Lap|Grd",
         "monthly.subtitle": "{year} m. · pirkimų skaičius",
         "divbars.subtitle": "Dalis nuo žinomos vertės",

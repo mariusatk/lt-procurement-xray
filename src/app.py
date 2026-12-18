@@ -43,6 +43,7 @@ from analysis import DB_PATH, MIN_GROUP_SIZE, MISSING_LABEL, PUBLIC_DB_PATH, ope
 from anomalies import Z_THRESHOLD
 import group_stats
 import public_view
+import trend_stats
 import view_state
 from ui_texts import has_text, t, value_label
 import widgets_html as html_parts
@@ -62,6 +63,8 @@ LICENCE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 CPV_PAGE_URL = "https://ted.europa.eu/en/simap/cpv"
 DEFAULT_YEAR = 2023  # the year the selector starts on
 
+BUYER_TOP_DIVISIONS = 6  # CPV divisions with their own row in a buyer's composition table
+METHOD_CODES = ["open", "selective", "direct"]  # the procurement methods of the data, for filters
 TOP_DIVISIONS_N = 6  # the six largest divisions get their own bar; the rest are one grey bar
 
 # CSV downloads: "utf-8-sig" = UTF-8 with a small marker at the start. Excel needs that marker to show
@@ -315,26 +318,49 @@ def coverage_by(frame: pd.DataFrame, column: str) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values("n_tenders", ascending=False).reset_index(drop=True)
 
 
-def show_selection_summary(part: pd.DataFrame, total_n: int) -> None:
-    """Four number cards for a set of tenders, always with n and coverage next to the value."""
+def whole_or_text(value) -> str:
+    """A count for the screen: the text "<3" stays as it is, a number gets the Lithuanian thousands spacing."""
+    return value if isinstance(value, str) else whole(value)
+
+
+def coverage_protected(table: pd.DataFrame, public: bool) -> pd.DataFrame:
+    """A coverage_by() table for the screen. Public mode: counts below 3 are "<3" and their shares are empty."""
+    return public_view.protect_table(
+        table, ["n_tenders", "n_with_value", "n_with_bid_data"],
+        hides={"n_with_value": ["pct_with_value"], "n_with_bid_data": ["pct_with_bid_data"]}, public=public)
+
+
+def show_selection_summary(part: pd.DataFrame, total_n: int, note: bool = True) -> None:
+    """Four number cards for a set of tenders, always with n and coverage next to the value.
+
+    note=False: the page shows the public-version note itself (the buyer and division pages, so it appears once).
+    """
+    public = public_view.is_public_mode()
     row = coverage_row(part)
     known_total = part["contract_value_eur"].sum()  # sum() skips empty values
     n = row["n_tenders"]
+    # Public mode: counts below 3 are "<3", their shares are empty, a value from fewer than 10 valued tenders is hidden.
+    shown = public_view.summary_numbers(row, known_total, public)
+    n_text, n_pct = whole_or_text(shown["n_tenders"]), (pct_text(safe_pct(n, total_n)) if shown["n_tenders"] == n else EMPTY_TEXT)
+    value_hidden = pd.isna(shown["known_value_eur"]) and n > 0
     st.markdown(html_parts.kpi_cards([
-        {"label": t("summary.n_tenders"), "value": whole(n),
-         "help": t("summary.n_tenders_help", pct=pct_text(safe_pct(n, total_n)), total=whole(total_n)),
-         "foot": t("summary.foot_n", pct=pct_text(safe_pct(n, total_n)), total=whole(total_n))},
-        {"label": t("summary.with_value"), "value": pct_text(row["pct_with_value"]),
-         "help": t("summary.foot_of", n=whole(row["n_with_value"]), total=whole(n)),
-         "foot": t("summary.foot_of", n=whole(row["n_with_value"]), total=whole(n))},
-        {"label": t("summary.known_value"), "value": whole(known_total), "help": t("summary.known_value_help"),
+        {"label": t("summary.n_tenders"), "value": n_text,
+         "help": t("summary.n_tenders_help", pct=n_pct, total=whole(total_n)),
+         "foot": t("summary.foot_n", pct=n_pct, total=whole(total_n))},
+        {"label": t("summary.with_value"), "value": pct_text(shown["pct_with_value"]),
+         "help": t("summary.foot_of", n=whole_or_text(shown["n_with_value"]), total=n_text),
+         "foot": t("summary.foot_of", n=whole_or_text(shown["n_with_value"]), total=n_text)},
+        {"label": t("summary.known_value"), "value": EMPTY_TEXT if value_hidden else whole(shown["known_value_eur"]),
+         "help": t("summary.value_hidden", min_n=public_view.VALUE_MIN_TENDERS) if value_hidden else t("summary.known_value_help"),
          "foot": t("summary.foot_known")},
-        {"label": t("summary.with_bid_data"), "value": pct_text(row["pct_with_bid_data"]),
-         "help": t("summary.foot_of", n=whole(row["n_with_bid_data"]), total=whole(n)),
-         "foot": t("summary.foot_of", n=whole(row["n_with_bid_data"]), total=whole(n))},
+        {"label": t("summary.with_bid_data"), "value": pct_text(shown["pct_with_bid_data"]),
+         "help": t("summary.foot_of", n=whole_or_text(shown["n_with_bid_data"]), total=n_text),
+         "foot": t("summary.foot_of", n=whole_or_text(shown["n_with_bid_data"]), total=n_text)},
     ]), unsafe_allow_html=True)
     if n < MIN_GROUP_SIZE:
-        st.warning(t("summary.small_sample", n=n, min_n=MIN_GROUP_SIZE))
+        st.warning(t("summary.small_sample", n=n_text, min_n=MIN_GROUP_SIZE))
+    if note and public and (value_hidden or n < public_view.SMALL_COUNT):
+        st.caption(t("public.small_note", n=public_view.SMALL_COUNT, min_n=public_view.VALUE_MIN_TENDERS))
 
 
 # Columns of the search table, in display order (database names; headers come from ui_texts.py).
@@ -386,6 +412,10 @@ GUIDED_QUESTIONS = [
     ("method_single_bid", "competition", {"cmp_direct": False}),
     ("one_bid_share", "competition", {"cmp_direct": True}),
     ("goods_values", "values", {"vd_mode": "within", "vd_category": "goods"}),
+    ("season", "seasonality", {}),
+    ("estimate_gap", "estimates", {}),
+    ("method_mix", "stories", {}),
+    ("bid_data_story", "stories", {}),
 ]
 
 
@@ -579,13 +609,16 @@ def page_overview(tenders: pd.DataFrame) -> None:
 
     # The three coverage tables are folded away (the key limits stay in the yellow box above).
     with st.expander(t("overview.coverage_title")):
+        public = public_view.is_public_mode()
         total = pd.DataFrame([{"group": t("table.all_tenders"), **coverage_row(tenders)}])
-        show_table(readable(total).rename(columns={"group": t("table.group")}))
+        show_table(readable(coverage_protected(total, public)).rename(columns={"group": t("table.group")}))
         st.caption(t("overview.coverage_note"))
         st.markdown(t("overview.by_method"))
-        show_table(readable(coverage_by(tenders, "procurement_method")))
+        show_table(readable(coverage_protected(coverage_by(tenders, "procurement_method"), public)))
         st.markdown(t("overview.by_category"))
-        show_table(readable(coverage_by(tenders, "main_category")))
+        show_table(readable(coverage_protected(coverage_by(tenders, "main_category"), public)))
+        if public:
+            st.caption(t("public.small_note", n=public_view.SMALL_COUNT, min_n=public_view.VALUE_MIN_TENDERS))
 
 
 # ------------------------------------------------------------------------------ page 2: tender search
@@ -677,7 +710,7 @@ def page_search(tenders: pd.DataFrame) -> None:
 def count_table(part: pd.DataFrame, column: str) -> pd.DataFrame:
     """Number of tenders per value of `column`, as a small table with Lithuanian headers and values."""
     counts = part.groupby(column).size().rename("n_tenders").reset_index()
-    return readable(counts)
+    return readable(public_view.protect_table(counts, ["n_tenders"], public=public_view.is_public_mode()))
 
 
 def pick_buyer(name: str) -> None:
@@ -709,24 +742,24 @@ def page_buyer(tenders: pd.DataFrame) -> None:
         return
 
     part = tenders[tenders["buyer_id"] == labels[choice]]
-    show_selection_summary(part, total_n=len(tenders))
+    show_selection_summary(part, total_n=len(tenders), note=False)
 
     all_known = tenders["contract_value_eur"].sum()
     known = part["contract_value_eur"].sum()
-    st.caption(t("buyer.share_caption", pct_n=pct_text(safe_pct(len(part), len(tenders))),
-                 pct_value=pct_text(safe_pct(known, all_known))))
+    public = public_view.is_public_mode()
+    pct_n, pct_value = public_view.share_caption_numbers(
+        safe_pct(len(part), len(tenders)), len(part), safe_pct(known, all_known), int(part["has_value"].sum()), public)
+    st.caption(t("buyer.share_caption", pct_n=pct_text(pct_n), pct_value=pct_text(pct_value)))
 
     st.subheader(t("buyer.cpv_title"))
-    mix = (part.groupby("cpv_division")
-               .agg(n_tenders=("main_ocid", "size"), n_with_value=("has_value", "sum"),
-                    known_value_eur=("contract_value_eur", "sum"))
-               .sort_values("n_tenders", ascending=False))
-    mix["pct_of_buyer_tenders"] = (100 * mix["n_tenders"] / len(part)).round(1)
-    # sum() of an all-empty group is 0, which would look like a real value: blank it when nothing is known.
-    mix.loc[mix["n_with_value"] == 0, "known_value_eur"] = float("nan")
-    mix["known_value_eur"] = mix["known_value_eur"].round(0)
-    show_table(readable(mix.reset_index()))
+    # Same calculation as the portfolio. Public mode: small divisions are merged, a value from < 10 valued tenders is hidden,
+    # a count below 3 is written "<3" (portfolio_display -> count_with_share).
+    mix = trend_stats.buyer_cpv_table(part, [current_year()], public)
+    shown = portfolio_display(mix, public)
+    show_table(shown, right=tuple(c for c in shown.columns if c != t("cov.col_group")))
     st.caption(t("buyer.cpv_note"))
+    if public:
+        st.caption(t("pf.small_note", min_n=trend_stats.PORTFOLIO_MIN_TENDERS))
 
     left, right = st.columns(2)
     with left:
@@ -737,8 +770,11 @@ def page_buyer(tenders: pd.DataFrame) -> None:
         show_table(count_table(part, "main_category"))
 
     year = current_year()
-    st.markdown(html_parts.bar_chart(month_bars(part, year), t("monthly.title"), t("monthly.subtitle", year=year)),
-                unsafe_allow_html=True)
+    st.markdown(html_parts.bar_chart(public_view.mask_bars(month_bars(part, year), public), t("monthly.title"),
+                                     t("monthly.subtitle", year=year)), unsafe_allow_html=True)
+    if public:
+        st.caption(t("public.small_note", n=public_view.SMALL_COUNT, min_n=public_view.VALUE_MIN_TENDERS))
+    show_buyer_history(labels[choice], choice)
 
 
 # ------------------------------------------------------------------------------ page 4: CPV division
@@ -783,11 +819,17 @@ def page_division(tenders: pd.DataFrame) -> None:
     show_term_help("division")
     st.info(t("division.info", min_n=MIN_GROUP_SIZE))
 
+    public = public_view.is_public_mode()
     table = division_table(tenders)
-    show_table(readable(table))
+    public_table = public_view.protect_table(
+        table, ["n_tenders", "n_with_value", "n_competitive_with_bid_data"],
+        value_columns={"known_value_eur": "n_with_value"}, public=public)       # local mode: the table unchanged
+    show_table(readable(public_table))
     shown = int((table["n_competitive_with_bid_data"] >= MIN_GROUP_SIZE).sum())
     st.caption(t("division.caption", shown=shown, total=len(table)))
-    st.download_button(t("division.download"), data=csv_bytes(readable(table, text_numbers=False)),
+    if public:
+        st.caption(t("public.small_note", n=public_view.SMALL_COUNT, min_n=public_view.VALUE_MIN_TENDERS))
+    st.download_button(t("division.download"), data=csv_bytes(readable(public_table, text_numbers=False)),
                        file_name=t("division.download_name", year=current_year()), mime="text/csv", help=t("search.download_help"))
 
     st.subheader(t("division.detail_title"))
@@ -796,7 +838,7 @@ def page_division(tenders: pd.DataFrame) -> None:
     division = st.selectbox(t("division.select"), table["cpv_division"].tolist(), key="division_choice",
                             format_func=division_label, placeholder=t("widget.choose_option"))
     part = tenders[tenders["cpv_division"] == division]
-    show_selection_summary(part, total_n=len(tenders))
+    show_selection_summary(part, total_n=len(tenders), note=False)
 
     st.markdown(t("division.by_method", min_n=MIN_GROUP_SIZE))
     rows = []
@@ -812,7 +854,7 @@ def page_division(tenders: pd.DataFrame) -> None:
         else:
             row["note"] = t("note.small_group", min_n=MIN_GROUP_SIZE)
         rows.append(row)
-    show_table(readable(pd.DataFrame(rows)))
+    show_table(readable(public_view.protect_table(pd.DataFrame(rows), ["n_tenders", "n_with_bid_data"], public=public)))
 
     st.markdown(t("division.by_category"))
     show_table(count_table(part, "main_category"))
@@ -823,7 +865,8 @@ def page_division(tenders: pd.DataFrame) -> None:
 PAGE_OBJECTS: dict = {}   # page key -> st.Page; filled by main() (used for links between pages)
 
 GLOSSARY_TERMS = ["cpv", "buyer", "contract_value", "estimated_value", "single_bid", "direct", "open", "restricted",
-                  "interval", "median", "quartiles", "zscore", "anomaly", "coverage", "lt3", "small_sample"]
+                  "interval", "median", "quartiles", "zscore", "anomaly", "coverage", "lt3", "small_sample",
+                  "record_date", "seasonality", "difference"]
 
 # Which terms get a small help button on which page (the most important ones only).
 TERM_HELP = {
@@ -834,6 +877,9 @@ TERM_HELP = {
     "coverage": ["coverage", "contract_value", "estimated_value", "lt3"],
     "values": ["median", "quartiles", "contract_value"],
     "competition": ["single_bid", "interval", "direct", "small_sample"],
+    "seasonality": ["record_date", "seasonality", "coverage"],
+    "estimates": ["estimated_value", "contract_value", "difference", "median"],
+    "stories": ["coverage", "cpv", "contract_value", "single_bid"],
     "anomalies": ["anomaly", "zscore", "median", "lt3"],
 }
 
@@ -877,7 +923,7 @@ def page_glossary(tenders: pd.DataFrame) -> None:
 def load_all_years() -> pd.DataFrame:
     """The columns the comparison pages need, for ALL years. No tender id, no buyer, no title: only what is counted."""
     sql = """
-        SELECT source_year, low_coverage_year, cpv_division, procurement_method, main_category,
+        SELECT source_year, low_coverage_year, record_date, cpv_division, procurement_method, main_category,
                contract_value_eur, estimated_value_eur, bids_status, electronic_bids_max_lot
         FROM tenders
     """
@@ -1180,14 +1226,14 @@ def single_bid_display(table: pd.DataFrame, label, public: bool) -> pd.DataFrame
 
 
 def single_bid_plot(table: pd.DataFrame, label, title: str, subtitle: str, intro: str, note: str,
-                    direct_groups=(), unplotted: dict | None = None) -> str:
+                    direct_groups=(), unplotted: dict | None = None, public: bool = False) -> str:
     """Dot plot of the shares with their 95% intervals. Groups without a share are listed with their reason."""
     unplotted = unplotted or {}
     rows = []
     for row in table.itertuples():
         enough = pd.notna(row.pct_single)
         rows.append({
-            "label": label(row.group), "n_text": t("comp.n_text", n=whole(row.n_bid_data)),
+            "label": label(row.group), "n_text": t("comp.n_text", n=whole_or_text(public_view.small_or_number(row.n_bid_data, public))),
             "direct": row.group in direct_groups, "share": row.pct_single if enough else float("nan"),
             "low": row.low, "high": row.high,
             "value_text": f"{pct_text(row.pct_single)} ({lt_number(row.low, 1)}–{lt_number(row.high, 1)})" if enough else "",
@@ -1236,7 +1282,7 @@ def show_single_bid_block(title: str, caption: str, table: pd.DataFrame, label, 
     plotted = table[table["pct_single"].notna() | table["group"].isin(list((unplotted or {}).keys()))]
     if plotted["pct_single"].notna().any():
         st.markdown(single_bid_plot(plotted, label, plot_title, t("comp.subtitle"), "", plot_note,
-                                    direct_groups, unplotted), unsafe_allow_html=True)
+                                    direct_groups, unplotted, public), unsafe_allow_html=True)
     return title, single_bid_export(table, label, public, unplotted)
 
 
@@ -1290,7 +1336,7 @@ def page_competition(tenders: pd.DataFrame) -> None:
             shown.loc[position, [t("cmp.col_share"), t("yearcmp.col_range")]] = t("cmp.not_comparable")
     show_table(shown, right=tuple(c for c in shown.columns if c != t("cov.col_group")))
     st.markdown(single_bid_plot(shown_table, label, t("cmp.plot_year"), t("comp.subtitle"), "", t("cmp.plot_note"),
-                                unplotted=unplotted), unsafe_allow_html=True)
+                                unplotted=unplotted, public=public), unsafe_allow_html=True)
     blocks.append((t("cmp.by_year"), single_bid_export(shown_table, label, public, unplotted)))
 
     limits = [t("cmp.limit_1"), t("cmp.limit_2"), t("cmp.limit_3", min_n=MIN_GROUP_SIZE), t("cmp.limit_4"),
@@ -1615,6 +1661,592 @@ def page_sources(tenders: pd.DataFrame) -> None:
     page_document("sources", "data_sources.md", open_first=2)
 
 
+# ------------------------------------------------------------------------------ package C: buyer timeline
+
+
+@st.cache_data(show_spinner=t("app.loading"))
+def load_buyer_history(buyer_id: str) -> pd.DataFrame:
+    """All years of ONE buyer: only the columns that are counted. No tender id, title or description."""
+    sql = """
+        SELECT source_year, record_date, cpv_division, procurement_method, main_category,
+               contract_value_eur, estimated_value_eur, bids_status
+        FROM tenders WHERE buyer_id = ?
+    """
+    connection = open_app_database()
+    try:
+        frame = pd.read_sql_query(sql, connection, params=(buyer_id,))
+    finally:
+        connection.close()
+    frame["procurement_method"] = frame["procurement_method"].fillna(MISSING_LABEL)
+    return frame
+
+
+def composition_label(kind: str):
+    """Display text of a group of a composition table: a method / CPV division, 'other' or 'missing'."""
+    base = group_label_function(kind)
+
+    def label(group: str) -> str:
+        if group == trend_stats.OTHER:
+            return t("bh.other")
+        if group in ("missing", MISSING_LABEL):
+            return t("app.missing_value_label")
+        return base(group)
+    return label
+
+
+def composition_display(long: pd.DataFrame, kind: str, public: bool) -> pd.DataFrame:
+    """Rows = groups (largest first, 'other' last), columns = years, cells = 'n (share)'."""
+    year_label = group_label_function("source_year")
+    label = composition_label(kind)
+    totals = long.groupby("group")["n"].sum().sort_values(ascending=False)
+    order = [g for g in totals.index if g != trend_stats.OTHER] + ([trend_stats.OTHER] if trend_stats.OTHER in totals.index else [])
+    cells = long.set_index(["group", "year"])
+    rows = []
+    for group in order:
+        row = {t("cov.col_group"): label(group)}
+        for year in sorted(long["year"].unique()):
+            cell = cells.loc[(group, year)]
+            row[year_label(year)] = count_with_share(int(cell["n"]), cell["pct"], public)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def composition_export(long: pd.DataFrame, kind: str, public: bool) -> pd.DataFrame:
+    """The composition for the CSV, one row per (group, year); small counts '<3' in public mode."""
+    prepared = group_stats.export_counts(long, {"n": "pct", "n_year": None}, public)
+    prepared["group"] = prepared["group"].map(composition_label(kind))
+    prepared["year"] = prepared["year"].map(group_label_function("source_year"))
+    return rename_for_export(prepared, {"group": t("cov.col_group"), "year": t("bh.col_year"), "n": t("col.n_tenders"),
+                                        "pct": t("bh.col_share"), "n_year": t("bh.col_year_total")})
+
+
+def history_display(summary: pd.DataFrame, public: bool) -> pd.DataFrame:
+    year_label = group_label_function("source_year")
+    rows = []
+    for row in summary.itertuples():
+        hide_value = public and row.n_value < public_view.SMALL_COUNT
+        rows.append({
+            t("bh.col_year"): year_label(row.year),
+            t("col.n_tenders"): count_text(row.n_tenders, public),
+            t("cov.col_value"): count_with_share(row.n_value, row.pct_value, public),
+            t("bh.col_known"): EMPTY_TEXT if hide_value or pd.isna(row.known_value_eur) else money(row.known_value_eur),
+            t("cov.col_bids"): count_with_share(row.n_bid_data, row.pct_bid_data, public)})
+    return pd.DataFrame(rows)
+
+
+def history_export(summary: pd.DataFrame, public: bool) -> pd.DataFrame:
+    prepared = summary.copy()
+    prepared.loc[public & (prepared["n_value"] < public_view.SMALL_COUNT), "known_value_eur"] = float("nan")
+    prepared["known_value_eur"] = prepared["known_value_eur"].round(0)
+    prepared = group_stats.export_counts(prepared, {"n_tenders": None, "n_value": "pct_value", "n_bid_data": "pct_bid_data"},
+                                         public)
+    prepared["year"] = prepared["year"].map(group_label_function("source_year"))
+    return rename_for_export(prepared, {
+        "year": t("bh.col_year"), "n_tenders": t("col.n_tenders"), "n_value": f"{t('cov.col_value')} (n)",
+        "pct_value": f"{t('cov.col_value')} (%)", "known_value_eur": t("bh.col_known"),
+        "n_bid_data": f"{t('cov.col_bids')} (n)", "pct_bid_data": f"{t('cov.col_bids')} (%)"})
+
+
+@st.cache_data(show_spinner=t("app.loading"))
+def load_buyer_names(buyer_id: str) -> pd.DataFrame:
+    """The name of ONE buyer_id in each year's source file. The table is also in the public database."""
+    connection = open_app_database()
+    try:
+        return pd.read_sql_query("SELECT source_year, buyer_name FROM buyer_names_by_year WHERE buyer_id = ?",
+                                 connection, params=(buyer_id,))
+    finally:
+        connection.close()
+
+
+def value_bars(summary: pd.DataFrame, flagged: list, public: bool) -> list:
+    """(label, thousand EUR) per year for the bar chart. A year without a known value (or, public mode, with < 3) gets no bar."""
+    bars = []
+    for row in summary.itertuples():
+        hidden = pd.isna(row.known_value_eur) or (public and row.n_value < public_view.SMALL_COUNT)
+        bars.append((f"{row.year}*" if row.year in flagged else str(row.year), 0 if hidden else row.known_value_eur / 1000))
+    return bars
+
+
+def value_coverage_line(summary: pd.DataFrame, public: bool) -> str:
+    """'2020: 45 iš 60; 2021: ...' - how many of each year's tenders have a contract value (the coverage of the chart)."""
+    items = [f"{row.year}: {count_text(row.n_value, public)} {t('bh.value_of')} {count_text(row.n_tenders, public)}"
+             for row in summary.itertuples()]
+    return t("bh.value_coverage", items="; ".join(items))
+
+
+def portfolio_display(table: pd.DataFrame, public: bool) -> pd.DataFrame:
+    """The portfolio as on-screen text. Hidden values (NaN) show as a dash."""
+    label = composition_label("cpv_division")
+    rows = []
+    for row in table.itertuples():
+        rows.append({
+            t("cov.col_group"): label(row.group),
+            t("pf.col_n"): count_with_share(row.n_tenders, row.pct_tenders, public),
+            t("pf.col_value_n"): count_with_share(row.n_value, row.pct_with_value, public),
+            t("pf.col_value"): EMPTY_TEXT if pd.isna(row.value_eur) else money(row.value_eur),
+            t("pf.col_share"): EMPTY_TEXT if pd.isna(row.pct_of_known_value) else pct_text(row.pct_of_known_value)})
+    return pd.DataFrame(rows)
+
+
+def portfolio_export(table: pd.DataFrame, public: bool) -> pd.DataFrame:
+    """The portfolio for the CSV: numbers, small counts '<3' in public mode (their shares are left empty)."""
+    prepared = group_stats.export_counts(table, {"n_tenders": "pct_tenders", "n_value": "pct_with_value"}, public)
+    prepared["value_eur"] = prepared["value_eur"].round(0)
+    prepared["pct_of_known_value"] = prepared["pct_of_known_value"].round(1)
+    prepared["group"] = prepared["group"].map(composition_label("cpv_division"))
+    return rename_for_export(prepared, {
+        "group": t("cov.col_group"), "n_tenders": t("col.n_tenders"), "pct_tenders": t("pf.col_n") + " (%)",
+        "n_value": t("pf.col_value_n") + " (n)", "pct_with_value": t("pf.col_value_n") + " (%)",
+        "value_eur": t("pf.col_value"), "pct_of_known_value": t("pf.col_share")})
+
+
+def show_buyer_portfolio(buyer_id: str, history: pd.DataFrame, flagged: list, public: bool) -> list:
+    """The CPV portfolio of the buyer over the not-flagged years. Returns the CSV blocks (empty when nothing is shown).
+
+    A buyer_id that has different names in different years gets a warning and NO portfolio.
+    """
+    years = [year for year in YEARS if year not in flagged]
+    st.markdown(f"**{t('pf.title')}**")
+    st.caption(t("pf.period", first=years[0], last=years[-1], flagged=", ".join(map(str, flagged))))
+
+    changed = trend_stats.names_changed_across_years(load_buyer_names(buyer_id), years)
+    if not changed.empty:
+        st.warning(t("pf.names_changed"))
+        show_table(pd.DataFrame({t("bh.col_year"): changed["source_year"].map(str), t("pf.col_name"): changed["buyer_name"]}))
+        return []
+
+    min_n = trend_stats.PORTFOLIO_MIN_TENDERS
+    totals = trend_stats.portfolio_totals(history, years)
+    if totals["n_tenders"] < min_n:
+        st.info(t("pf.too_small", first=years[0], last=years[-1], min_n=min_n))
+        return []
+    hide_total = pd.isna(totals["value_eur"]) or (public and totals["n_value"] < public_view.SMALL_COUNT)
+    st.caption(t("pf.totals", n=count_text(totals["n_tenders"], public), n_value=count_text(totals["n_value"], public),
+                 value=EMPTY_TEXT if hide_total else money(totals["value_eur"])))
+
+    tabs = st.tabs([t("pf.tab_count"), t("pf.tab_value")])
+    for tab, sort_by in zip(tabs, ["n_tenders", "value_eur"]):
+        table = trend_stats.portfolio_by_division(history, years, sort_by=sort_by)
+        with tab:
+            shown = portfolio_display(table, public)
+            show_table(shown, right=tuple(c for c in shown.columns if c != t("cov.col_group")))
+            st.caption(t("pf.denominator_note"))
+            st.caption(t("pf.small_note", min_n=min_n))
+    return [(t("pf.title"), portfolio_export(trend_stats.portfolio_by_division(history, years), public))]
+
+
+def show_buyer_history(buyer_id: str, buyer_label: str) -> None:
+    """Package C item 1: the chosen buyer over 2020-2024: counts, known value, method and CPV composition."""
+    st.divider()
+    st.subheader(t("bh.title"))
+    st.caption(t("bh.intro"))
+    show_explainer("bh")
+    st.markdown(html_parts.note_box(t("bh.limits_title"), [
+        t("bh.limit_1"), t("bh.limit_2", min_n=MIN_GROUP_SIZE), t("bh.limit_3", n=public_view.SMALL_COUNT)]),
+        unsafe_allow_html=True)
+    public = public_view.is_public_mode()
+    history = load_buyer_history(buyer_id)
+    years = list(YEARS)
+    flagged = [int(y) for y in load_year_table().query("flagged")["year"]]
+
+    summary = trend_stats.year_summary(history, years)
+    st.markdown(f"**{t('bh.by_year')}**")
+    shown = history_display(summary, public)
+    show_table(shown, right=tuple(c for c in shown.columns if c != t("bh.col_year")))
+    bars = [(f"{row.year}*" if row.year in flagged else str(row.year),
+             0 if public and row.n_tenders < public_view.SMALL_COUNT else row.n_tenders) for row in summary.itertuples()]
+    st.markdown(html_parts.bar_chart(bars, t("bh.chart_title"), t("bh.chart_subtitle", flagged=", ".join(map(str, flagged)))),
+                unsafe_allow_html=True)
+    st.caption(t("bh.by_year_note", flagged=", ".join(map(str, flagged))))
+    st.markdown(html_parts.bar_chart(value_bars(summary, flagged, public), t("bh.value_chart_title"),
+                                     t("bh.value_chart_subtitle", flagged=", ".join(map(str, flagged)))),
+                unsafe_allow_html=True)
+    st.caption(value_coverage_line(summary, public))
+    st.caption(t("bh.value_chart_note", n=public_view.SMALL_COUNT, flagged=", ".join(map(str, flagged))))
+
+    blocks = [(t("bh.by_year"), history_export(summary, public))]
+    for column, kind, title_key, top in [("procurement_method", "procurement_method", "bh.method_title", None),
+                                         ("cpv_division", "cpv_division", "bh.cpv_title", BUYER_TOP_DIVISIONS)]:
+        long = trend_stats.composition_by_year(history, column, years, top=top)
+        st.markdown(f"**{t(title_key)}**")
+        shown = composition_display(long, kind, public)
+        show_table(shown, right=tuple(c for c in shown.columns if c != t("cov.col_group")))
+        blocks.append((t(title_key), composition_export(long, kind, public)))
+    st.caption(t("bh.composition_note", min_n=MIN_GROUP_SIZE))
+    st.info(t("bh.change_note"))
+    blocks += show_buyer_portfolio(buyer_id, history, flagged, public)
+
+    limits = [t("bh.limit_1"), t("bh.limit_2", min_n=MIN_GROUP_SIZE), t("bh.limit_3", n=public_view.SMALL_COUNT)]
+    meta = export_meta(t("bh.title"), t("export.period_buyer", first=years[0], last=years[-1]),
+                       t("export.filters_buyer", buyer=buyer_label),
+                       t("export.n_line_buyer", n=whole(len(history))), t("bh.how", min_n=MIN_GROUP_SIZE), limits, public)
+    export_button("buyer", current_year(), meta, blocks)
+
+
+# ------------------------------------------------------------------------------ package C: seasonality
+
+
+def seasonality_display(table: pd.DataFrame, public: bool) -> pd.DataFrame:
+    """Rows = months (and a total row), columns = years, cells = 'n (share of the year)'."""
+    names = t("month.abbr").split("|")
+    year_label = group_label_function("source_year")
+    cells = table.set_index(["month", "year"])
+    years = sorted(table["year"].unique())
+    rows = []
+    for month in range(1, 13):
+        row = {t("sea.col_month"): names[month - 1]}
+        for year in years:
+            cell = cells.loc[(month, year)]
+            row[year_label(year)] = count_with_share(int(cell["n"]), cell["pct"], public)
+        rows.append(row)
+    total = {t("sea.col_month"): t("sea.total")}
+    for year in years:
+        total[year_label(year)] = count_text(int(cells.loc[(1, year), "n_year"]), public)
+    rows.append(total)
+    return pd.DataFrame(rows)
+
+
+def seasonality_export(table: pd.DataFrame, public: bool) -> pd.DataFrame:
+    prepared = group_stats.export_counts(table, {"n": "pct", "n_year": None}, public)
+    names = t("month.abbr").split("|")
+    prepared["month"] = prepared["month"].map(lambda m: names[int(m) - 1])
+    prepared["year"] = prepared["year"].map(group_label_function("source_year"))
+    return rename_for_export(prepared, {"year": t("bh.col_year"), "month": t("sea.col_month"), "n": t("col.n_tenders"),
+                                        "pct": t("sea.col_share"), "n_year": t("sea.col_year_total")})
+
+
+def page_seasonality(tenders: pd.DataFrame) -> None:
+    page_header("seasonality", t("sea.title"), t("sea.intro"))
+    show_explainer("sea")
+    show_term_help("seasonality")
+    st.markdown(html_parts.note_box(t("sea.limits_title"), [
+        t("sea.limit_1"), t("sea.limit_2", min_n=MIN_GROUP_SIZE), t("sea.limit_3", n=public_view.SMALL_COUNT),
+        t("sea.limit_4")]), unsafe_allow_html=True)
+    public = public_view.is_public_mode()
+    year = current_year()
+    every_year = load_all_years()
+    flagged = [int(y) for y in load_year_table().query("flagged")["year"]]
+
+    divisions = sorted(every_year["cpv_division"].dropna().unique())
+    for key, options in (("sea_division", divisions), ("sea_method", METHOD_CODES)):
+        if st.session_state.get(key) not in options:
+            st.session_state.pop(key, None)
+    left, right = st.columns(2)
+    division = left.selectbox(t("sea.division"), divisions, index=None, placeholder=t("sea.all"),
+                              format_func=division_label, key="sea_division")
+    method = right.selectbox(t("sea.method"), METHOD_CODES, index=None, placeholder=t("sea.all"),
+                             format_func=display_value("procurement_method"), key="sea_method")
+    selected = every_year
+    if division is not None:
+        selected = selected[selected["cpv_division"] == division]
+    if method is not None:
+        selected = selected[selected["procurement_method"] == method]
+    this_year = selected[selected["source_year"] == year]
+    all_this_year = every_year[every_year["source_year"] == year]
+
+    table = trend_stats.monthly_table(selected, list(YEARS))
+    n_year = len(this_year)
+    with_date = int(pd.to_datetime(this_year["record_date"], errors="coerce").notna().sum())
+    st.caption(t("sea.n_line", year=year, n=count_text(n_year, public), total=whole(len(all_this_year)),
+                 pct=pct_text(safe_pct(n_year, len(all_this_year))), dated=count_with_share(with_date, safe_pct(with_date, n_year), public)))
+    if n_year < MIN_GROUP_SIZE:
+        st.warning(t("sea.small", n=count_text(n_year, public), min_n=MIN_GROUP_SIZE))
+
+    names = t("month.abbr").split("|")
+    this_table = table[table["year"] == year].sort_values("month")
+    bars = [(names[int(row.month) - 1], 0 if public and row.n < public_view.SMALL_COUNT else int(row.n))
+            for row in this_table.itertuples()]
+    st.markdown(html_parts.bar_chart(bars, t("sea.chart_title"), t("sea.chart_subtitle", year=year)), unsafe_allow_html=True)
+
+    st.subheader(t("sea.table_title"))
+    st.caption(t("sea.table_note", min_n=MIN_GROUP_SIZE, flagged=", ".join(map(str, flagged))))
+    shown = seasonality_display(table, public)
+    show_table(shown, right=tuple(c for c in shown.columns if c != t("sea.col_month")))
+    st.info(t("sea.not_motives"))
+
+    division_text = division_label(division) if division is not None else t("sea.all")
+    method_text = display_value("procurement_method")(method) if method is not None else t("sea.all")
+    limits = [t("sea.limit_1"), t("sea.limit_2", min_n=MIN_GROUP_SIZE), t("sea.limit_3", n=public_view.SMALL_COUNT),
+              t("sea.limit_4")]
+    meta = export_meta(t("sea.title"), t("export.period_all", first=YEARS[0], last=YEARS[-1]),
+                       t("export.filters_seasonality", year=year, division=division_text, method=method_text),
+                       year_line(all_this_year, public), t("sea.how", min_n=MIN_GROUP_SIZE), limits, public)
+    export_button("seasonality", year, meta, [(t("sea.table_title"), seasonality_export(table, public))])
+
+
+# ------------------------------------------------------------------------------ package C: estimated vs contract value
+
+
+def signed_pct(value: float) -> str:
+    """12.3 -> '+12,3 %'; -5 -> '−5,0 %' (the sign is always written, so the direction is clear)."""
+    if pd.isna(value):
+        return EMPTY_TEXT
+    value = round(float(value), 1)          # a value that rounds to 0,0 gets no sign
+    sign = "+" if value > 0 else ("−" if value < 0 else "")
+    return f"{sign}{lt_number(abs(value), 1)}\u00a0%"
+
+
+def band_label(low: float, high: float) -> str:
+    """Text of one band of the percentage difference ('contract value lower by 5-20 %')."""
+    if low == -math.inf:
+        return t("est.band_down_open", a=lt_number(abs(high), 0))
+    if high == math.inf:
+        return t("est.band_up_open", a=lt_number(low, 0))
+    if low < 0 and high <= 0:
+        return t("est.band_down", a=lt_number(abs(high), 0), b=lt_number(abs(low), 0))
+    if low < 0 < high:
+        return t("est.band_equal", a=lt_number(high, 0))
+    return t("est.band_up", a=lt_number(low, 0), b=lt_number(high, 0))
+
+
+def edge_text(value: float) -> str:
+    """100 -> '100', 3162 -> '3 tūkst.', 1e6 -> '1 mln.' (short, for the axes of the grid)."""
+    if value >= 1_000_000:
+        return f"{lt_number(value / 1_000_000, 0 if value >= 10_000_000 else 1)} {t('units.million')}".replace(",0 ", " ")
+    if value >= 1_000:
+        return f"{lt_number(value / 1_000, 0)} {t('units.thousand')}"
+    return lt_number(value, 0)
+
+
+def estimate_group_table(this_year: pd.DataFrame, pairs: pd.DataFrame, column: str) -> pd.DataFrame:
+    """Per group: tenders (n), tenders with both values (n and share), median and quartiles of the percentage difference."""
+    summary = trend_stats.difference_summary(pairs, column).set_index("group")
+    sizes = this_year[column].fillna(MISSING_LABEL).value_counts()
+    rows = []
+    for group, n_tenders in sizes.items():
+        n_pairs = int(summary["n_pairs"].get(group, 0))
+        rows.append({"group": group, "n_tenders": int(n_tenders), "n_pairs": n_pairs,
+                     "pct_pairs": safe_pct(n_pairs, n_tenders) if n_tenders >= MIN_GROUP_SIZE else float("nan"),
+                     "median": summary["median"].get(group, float("nan")), "q1": summary["q1"].get(group, float("nan")),
+                     "q3": summary["q3"].get(group, float("nan"))})
+    return pd.DataFrame(rows)
+
+
+def estimate_group_display(table: pd.DataFrame, kind: str, public: bool) -> pd.DataFrame:
+    label = group_label_function(kind)
+    small = t("small_sample_short")
+    rows = []
+    for row in table.itertuples():
+        enough = pd.notna(row.median)
+        rows.append({
+            t("cov.col_group"): label(row.group), t("col.n_tenders"): count_text(row.n_tenders, public),
+            t("est.col_pairs"): count_with_share(row.n_pairs, row.pct_pairs, public),
+            t("est.col_median"): signed_pct(row.median) if enough else (small if row.n_pairs else EMPTY_TEXT),
+            t("est.col_q1"): signed_pct(row.q1) if enough else EMPTY_TEXT,
+            t("est.col_q3"): signed_pct(row.q3) if enough else EMPTY_TEXT})
+    return pd.DataFrame(rows)
+
+
+def estimate_group_export(table: pd.DataFrame, kind: str, public: bool) -> pd.DataFrame:
+    prepared = group_stats.export_counts(table, {"n_tenders": None, "n_pairs": "pct_pairs"}, public)
+    prepared["group"] = prepared["group"].map(group_label_function(kind))
+    for column in ("median", "q1", "q3"):
+        prepared[column] = prepared[column].round(1)
+    return rename_for_export(prepared, {
+        "group": t("cov.col_group"), "n_tenders": t("col.n_tenders"), "n_pairs": f"{t('est.col_pairs')} (n)",
+        "pct_pairs": f"{t('est.col_pairs')} (%)", "median": f"{t('est.col_median')} (%)", "q1": f"{t('est.col_q1')} (%)",
+        "q3": f"{t('est.col_q3')} (%)"})
+
+
+def page_estimates(tenders: pd.DataFrame) -> None:
+    page_header("estimates", t("est.title"), t("est.intro"))
+    show_explainer("est")
+    show_term_help("estimates")
+    st.markdown(html_parts.note_box(t("est.limits_title"), [
+        t("est.limit_1"), t("est.limit_2"), t("est.limit_3", min_n=MIN_GROUP_SIZE), t("est.limit_4", n=public_view.SMALL_COUNT)]),
+        unsafe_allow_html=True)
+    public = public_view.is_public_mode()
+    year = current_year()
+    this_year = load_all_years().query("source_year == @year").copy()
+    this_year["procurement_method"] = this_year["procurement_method"].fillna(MISSING_LABEL)
+    pairs = trend_stats.estimate_pairs(this_year)
+    n_all, n_pairs = len(this_year), len(pairs)
+    n_contract, n_estimated = int(this_year["contract_value_eur"].notna().sum()), int(this_year["estimated_value_eur"].notna().sum())
+    st.caption(t("est.n_line", year=year, pairs=count_text(n_pairs, public), total=whole(n_all),
+                 pct=pct_text(safe_pct(n_pairs, n_all)), contract=whole(n_contract), estimated=whole(n_estimated)))
+    if n_pairs < MIN_GROUP_SIZE:
+        st.warning(t("est.small", n=count_text(n_pairs, public), min_n=MIN_GROUP_SIZE))
+        return
+
+    overall = trend_stats.difference_summary(pairs, None).iloc[0]
+    st.markdown(html_parts.kpi_cards([
+        {"label": t("est.card_pairs"), "value": whole(n_pairs), "help": t("est.card_pairs_help"),
+         "foot": t("est.card_pairs_foot", pct=pct_text(safe_pct(n_pairs, n_all)), total=whole(n_all))},
+        {"label": t("est.card_median"), "value": signed_pct(overall["median"]), "help": t("est.card_median_help"),
+         "foot": t("est.card_median_foot", n=whole(n_pairs))},
+        {"label": t("est.card_range"), "value": f"{signed_pct(overall['q1'])} … {signed_pct(overall['q3'])}",
+         "help": t("est.card_range_help"), "foot": t("est.card_range_foot")}]), unsafe_allow_html=True)
+
+    # 1. scatter plot made of cells (never single points) with the equality line
+    cells = trend_stats.value_grid(pairs, hide_below=public_view.SMALL_COUNT if public else 0)
+    n_bins = len(trend_stats.GRID_EDGES) - 1
+    ticks = [(i, edge_text(edge)) for i, edge in enumerate(trend_stats.GRID_EDGES) if i % 2 == 0]
+    summary = t("est.plot_summary", n=whole(n_pairs), shown=whole(int(cells["n"].sum())))
+    st.markdown(html_parts.grid_scatter(list(zip(cells["x"], cells["y"], cells["n"])), n_bins, ticks, t("est.plot_title"),
+                                        t("est.plot_subtitle", year=year, n=whole(n_pairs)), t("est.axis_x"), t("est.axis_y"),
+                                        t("est.plot_note", n=public_view.SMALL_COUNT if public else 1), summary),
+                unsafe_allow_html=True)
+
+    # 2. how the percentage difference is distributed
+    bands = trend_stats.difference_bands(pairs)
+    rows = []
+    for band in bands.itertuples():
+        hidden = public and band.n < public_view.SMALL_COUNT
+        text = public_view.SMALL_TEXT if hidden else f"{whole(band.n)} ({pct_text(band.pct)})"
+        rows.append((band_label(band.low, band.high), None if hidden else band.n, text))
+    st.markdown(html_parts.count_bars(rows, t("est.bands_title"), t("est.bands_subtitle", year=year),
+                                      t("est.bands_foot", n=whole(n_pairs), total=whole(n_all))), unsafe_allow_html=True)
+
+    # 3. by CPV division and by method (groups under 30 tenders with both values: no statistics)
+    blocks = []
+    band_export = bands.assign(label=[band_label(lo, hi) for lo, hi in zip(bands["low"], bands["high"])])
+    band_export = group_stats.export_counts(band_export, {"n": "pct"}, public)
+    blocks.append((t("est.bands_title"), rename_for_export(band_export, {"label": t("est.col_band"), "n": t("col.n_tenders"),
+                                                                        "pct": t("est.col_share")})))
+    for column, kind, title_key in [("cpv_division", "cpv_division", "est.by_division"),
+                                    ("procurement_method", "procurement_method", "est.by_method")]:
+        table = estimate_group_table(this_year, pairs, column)
+        table = table[table["n_pairs"] > 0].sort_values("n_pairs", ascending=False)
+        st.subheader(t(title_key, year=year))
+        st.caption(t("est.group_note", min_n=MIN_GROUP_SIZE))
+        shown = estimate_group_display(table, kind, public)
+        show_table(shown, right=tuple(c for c in shown.columns if c != t("cov.col_group")))
+        blocks.append((t(title_key, year=year), estimate_group_export(table, kind, public)))
+    st.info(t("est.not_why"))
+
+    limits = [t("est.limit_1"), t("est.limit_2"), t("est.limit_3", min_n=MIN_GROUP_SIZE), t("est.limit_4", n=public_view.SMALL_COUNT)]
+    meta = export_meta(t("est.title"), t("export.period_year", year=year), t("export.filters_year", year=year),
+                       year_line(this_year, public), t("est.how", min_n=MIN_GROUP_SIZE), limits, public)
+    export_button("estimates", year, meta, blocks)
+
+
+# ------------------------------------------------------------------------------ package C: data stories
+
+
+def stack_data(long: pd.DataFrame, kind: str, public: bool) -> tuple:
+    """(rows for html_parts.stacked_bars, legend). Groups are ordered by size; 'other' and 'missing' last (grey).
+    Public mode: a group with fewer than 3 tenders in a year is not drawn (its share would give the count back)."""
+    label = composition_label(kind)
+    totals = long.groupby("group")["n"].sum().sort_values(ascending=False)
+    special = [g for g in totals.index if g in (trend_stats.OTHER, "missing", MISSING_LABEL)]
+    order = [g for g in totals.index if g not in special] + special
+    cells = long.set_index(["group", "year"])
+    rows = []
+    for year in sorted(long["year"].unique()):
+        segments = []
+        for group in order:
+            cell = cells.loc[(group, year)]
+            if pd.isna(cell["pct"]) or cell["n"] == 0 or (public and cell["n"] < public_view.SMALL_COUNT):
+                continue
+            segments.append((label(group), float(cell["pct"])))
+        rows.append((str(year), segments))
+    return rows, [label(g) for g in order]
+
+
+def share_change(long: pd.DataFrame, kind: str, first: int, last: int) -> dict:
+    """The largest group of the last year and its share in the first and last year (for the sentence under a chart)."""
+    in_last = long[long["year"] == last].sort_values("n", ascending=False)
+    group = in_last["group"].iloc[0]
+    pick = lambda year: long[(long["year"] == year) & (long["group"] == group)]["pct"].iloc[0]
+    return {"group": composition_label(kind)(group), "a": pct_text(pick(first)), "b": pct_text(pick(last))}
+
+
+def story_block(number: int, headline: str, question: str, chart: str, explanation: str, n_line: str, limit: str) -> None:
+    """One short story: neutral headline, plain question, chart, explanation, n and coverage, limitation, source."""
+    st.subheader(f"{number}. {headline}")
+    st.markdown(f"**{t('story.question_label')}** {question}")
+    st.markdown(chart, unsafe_allow_html=True)
+    st.markdown(explanation)
+    st.caption(f"{t('story.n_label')} {n_line}")
+    st.caption(f"{t('story.limit_label')} {limit}")
+    st.caption(t("story.source"))
+    st.divider()
+
+
+def page_stories(tenders: pd.DataFrame) -> None:
+    page_header("stories", t("story.title"), t("story.intro"))
+    show_explainer("story")
+    show_term_help("stories")
+    st.markdown(html_parts.note_box(t("story.limits_title"), [
+        t("story.limit_1"), t("story.limit_2", min_n=MIN_GROUP_SIZE), t("story.limit_3", n=public_view.SMALL_COUNT)]),
+        unsafe_allow_html=True)
+    public = public_view.is_public_mode()
+    year = current_year()
+    every = load_all_years()
+    every["procurement_method"] = every["procurement_method"].fillna("missing")
+    flagged = [int(y) for y in load_year_table().query("flagged")["year"]]
+    years = [y for y in YEARS if y not in flagged]                 # years that are compared
+    first, last = years[0], years[-1]
+    compared = every[every["source_year"].isin(years)]
+    year_names = group_label_function("source_year")
+    blocks = []
+    span = {"first": first, "last": last}
+
+    # 1. number of tenders and coverage of the contract value, by year
+    summary = trend_stats.year_summary(compared, years)
+    bars = [(str(row.year), 0 if public and row.n_tenders < public_view.SMALL_COUNT else row.n_tenders) for row in summary.itertuples()]
+    chart = html_parts.bar_chart(bars, t("story.s1_chart", **span), t("story.s1_chart_sub"))
+    n1, n2 = int(summary["n_tenders"].iloc[0]), int(summary["n_tenders"].iloc[-1])
+    text = t("story.s1_text", n1=whole(n1), n2=whole(n2), change=signed_pct(100 * (n2 - n1) / n1),
+             p1=pct_text(summary["pct_value"].iloc[0]), p2=pct_text(summary["pct_value"].iloc[-1]), **span)
+    story_block(1, t("story.s1_title", **span), t("story.s1_question"), chart, text, year_line(compared, public),
+                t("story.s1_limit"))
+    blocks.append((t("story.s1_title", **span), history_export(summary, public)))
+
+    # 2. procurement method composition
+    long = trend_stats.composition_by_year(compared, "procurement_method", years)
+    rows, legend = stack_data(long, "procurement_method", public)
+    change = share_change(long, "procurement_method", first, last)
+    story_block(2, t("story.s2_title", **span), t("story.s2_question"),
+                html_parts.stacked_bars(rows, legend, t("story.s2_chart"), t("story.share_sub"), t("story.share_foot")),
+                t("story.s2_text", **change, **span), year_line(compared, public), t("story.s2_limit"))
+    blocks.append((t("story.s2_title", **span), composition_export(long, "procurement_method", public)))
+
+    # 3. share of the known contract value by CPV division (the chosen year)
+    this_year = every[every["source_year"] == year]
+    value_shares = trend_stats.value_share_by_group(this_year, "cpv_division", top=TOP_DIVISIONS_N)
+    label = composition_label("cpv_division")
+    chart = html_parts.share_bars([(label(g), p) for g, p in zip(value_shares["group"], value_shares["pct"])],
+                                  t("story.s3_chart", year=year), t("story.s3_chart_sub", year=year),
+                                  t("story.s3_foot", n=whole(value_shares["n_value"].sum()), total=whole(len(this_year))))
+    top_row = value_shares.iloc[0]
+    story_block(3, t("story.s3_title", year=year), t("story.s3_question"), chart,
+                t("story.s3_text", year=year, group=label(top_row["group"]), pct=pct_text(top_row["pct"]),
+                  n=whole(top_row["n_value"])), year_line(this_year, public), t("story.s3_limit"))
+    export_values = value_shares.assign(group=value_shares["group"].map(label))
+    blocks.append((t("story.s3_title", year=year), rename_for_export(export_values.round({"value_eur": 0, "pct": 1}), {
+        "group": t("cov.col_group"), "n_value": f"{t('cov.col_value')} (n)", "value_eur": t("bh.col_known"),
+        "pct": t("story.col_value_share")})))
+
+    # 4. how often electronic bid data exists, by year (a flagged year is mentioned, not compared)
+    all_years = trend_stats.year_summary(every, list(YEARS))
+    rows = [(year_names(r.year), r.pct_bid_data) for r in all_years.itertuples() if r.year in years]
+    flagged_row = all_years[all_years["year"].isin(flagged)]
+    flagged_text = ", ".join(f"{int(r.year)} m.: {pct_text(r.pct_bid_data)}" for r in flagged_row.itertuples())
+    chart = html_parts.share_bars(rows, t("story.s4_chart"), t("story.s4_chart_sub"),
+                                  t("story.s4_foot", flagged=flagged_text or EMPTY_TEXT), grey_last=False)
+    story_block(4, t("story.s4_title"), t("story.s4_question"), chart,
+                t("story.s4_text", a=pct_text(all_years.set_index("year").loc[first, "pct_bid_data"]),
+                  b=pct_text(all_years.set_index("year").loc[last, "pct_bid_data"]), **span),
+                year_line(compared, public), t("story.s4_limit"))
+    blocks.append((t("story.s4_title"), history_export(all_years, public)))
+
+    # 5. goods / services / works composition
+    long = trend_stats.composition_by_year(compared.assign(main_category=compared["main_category"]), "main_category", years)
+    rows, legend = stack_data(long, "main_category", public)
+    change = share_change(long, "main_category", first, last)
+    story_block(5, t("story.s5_title", **span), t("story.s5_question"),
+                html_parts.stacked_bars(rows, legend, t("story.s5_chart"), t("story.share_sub"), t("story.share_foot")),
+                t("story.s5_text", **change, **span), year_line(compared, public), t("story.s5_limit"))
+    blocks.append((t("story.s5_title", **span), composition_export(long, "main_category", public)))
+
+    limits = [t("story.limit_1"), t("story.limit_2", min_n=MIN_GROUP_SIZE), t("story.limit_3", n=public_view.SMALL_COUNT)]
+    meta = export_meta(t("story.title"), t("export.period_all", first=YEARS[0], last=YEARS[-1]),
+                       t("export.filters_year", year=year), year_line(this_year, public), t("story.how", min_n=MIN_GROUP_SIZE),
+                       limits, public)
+    export_button("stories", year, meta, blocks)
+
+
 # ------------------------------------------------------------------------------ share links (query parameters)
 # The year and a few main filters are kept in the address, so a link shows the same view. The rules (what is allowed,
 # how invalid values are ignored) are in src/view_state.py and are tested there.
@@ -1626,6 +2258,7 @@ PAGE_PARAMS = {
     "division": [view_state.Param("division", "division_choice", "choice")],
     "values": [view_state.Param("mode", "vd_mode", "choice"), view_state.Param("category", "vd_category", "choice")],
     "competition": [view_state.Param("direct", "cmp_direct", "bool")],
+    "seasonality": [view_state.Param("division", "sea_division", "choice"), view_state.Param("method", "sea_method", "choice")],
 }
 
 
@@ -1691,6 +2324,9 @@ PAGES = {
     "coverage": (page_coverage, ":material/fact_check:"),
     "values": (page_values, ":material/bar_chart:"),
     "competition": (page_competition, ":material/compare_arrows:"),
+    "seasonality": (page_seasonality, ":material/calendar_month:"),
+    "estimates": (page_estimates, ":material/balance:"),
+    "stories": (page_stories, ":material/auto_stories:"),
     "anomalies": (page_anomalies, ":material/query_stats:"),
     "methodology": (page_methodology, ":material/info:"),
     "sources": (page_sources, ":material/database:"),
@@ -1778,7 +2414,7 @@ def main() -> None:
 
     # st.navigation draws the menu with icons at the top of the sidebar and returns the chosen page.
     PAGE_OBJECTS.update({key: make_page(key, tenders) for key in PAGES})
-    navigation = st.navigation(list(PAGE_OBJECTS.values()))
+    navigation = st.navigation(list(PAGE_OBJECTS.values()), expanded=True)
     global FILTER_AREA
     FILTER_AREA = st.sidebar.container()  # filled by the search page; empty on other pages
     show_limits_short()  # appears in the sidebar under the menu on every page
