@@ -32,7 +32,7 @@ def test_every_term_has_all_four_texts():
 def test_requested_terms_are_present():
     names = " | ".join(ui_texts.t(f"gl.{term}.term") for term in GLOSSARY_TERMS)
     for wanted in ["CPV", "Perkančioji organizacija", "Sutarties vertė", "Numatoma vertė", "Vieno pasiūlymo", "Tiesioginis",
-                   "Atviras", "Ribotas", "Pasikliautinasis", "Mediana", "Kvartiliai", "Robustusis z balas",
+                   "Atviras", "Ribotas", "Pasikliautinasis", "Mediana", "Kvartiliai", "Patikimasis z balas",
                    "Statistinis nuokrypis", "Aprėptis", "<3"]:
         assert wanted in names, wanted
 
