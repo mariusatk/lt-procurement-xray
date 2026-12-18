@@ -231,3 +231,55 @@ def value_grid(pairs: pd.DataFrame, edges: list = GRID_EDGES, hide_below: int = 
     y = np.clip(np.searchsorted(edges, pairs["contract_value_eur"].to_numpy(), side="right") - 1, 0, last)
     table = pd.DataFrame({"x": x, "y": y}).groupby(["x", "y"]).size().rename("n").reset_index()
     return table[table["n"] >= max(hide_below, 1)].reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------- overview: buyers and divisions (public rules)
+
+
+def top_buyers(tenders: pd.DataFrame, top_n: int = 10, public: bool = False) -> pd.DataFrame:
+    """The buyers with the most tenders: n, n with a value, share with a value, known value (EUR). Ordered by volume only.
+
+    Public mode: the value is NaN unless VALUE_MIN_TENDERS tenders have a value; the share with a value is NaN when
+    fewer than SMALL_COUNT tenders (of the buyer, or with a value) stand behind it. Local mode: nothing is hidden
+    (a value is empty only when no tender has one).
+    """
+    grouped = (tenders.assign(has_known_value=tenders["contract_value_eur"].notna())
+               .groupby("buyer_id")
+               .agg(buyer_name=("buyer_name", "first"), n_tenders=("buyer_id", "size"),
+                    n_value=("has_known_value", "sum"), value_eur=("contract_value_eur", "sum"))
+               .reset_index()
+               .sort_values(["n_tenders", "buyer_name"], ascending=[False, True])
+               .head(top_n).reset_index(drop=True))
+    grouped["pct_with_value"] = [safe_pct(v, n) for v, n in zip(grouped["n_value"], grouped["n_tenders"])]
+    no_value = grouped["n_value"] == 0
+    grouped.loc[no_value, "value_eur"] = float("nan")
+    if public:
+        grouped.loc[grouped["n_value"] < public_view.VALUE_MIN_TENDERS, "value_eur"] = float("nan")
+        small = (grouped["n_tenders"] < public_view.SMALL_COUNT) | (grouped["n_value"] < public_view.SMALL_COUNT)
+        grouped.loc[small, "pct_with_value"] = float("nan")
+    return grouped
+
+
+def division_value_rows(known: pd.DataFrame, top_n: int, public: bool = False) -> pd.DataFrame:
+    """Known contract value per CPV division: the top_n largest + one OTHER row, with each share of the known total.
+
+    `known` holds only tenders WITH a contract value. Columns: group, value, n_value, n_groups (divisions in the row),
+    share (percent of the WHOLE known value). Public mode: a division with fewer than VALUE_MIN_TENDERS valued tenders
+    never gets its own row (it goes into OTHER); an OTHER row from fewer valued tenders than that has no value or share.
+    The denominator always holds the whole known value, so the shares may sum to less than 100 %.
+    """
+    by_division = (known.groupby("cpv_division")["contract_value_eur"].agg(value="sum", n_value="size")
+                   .sort_values("value", ascending=False))
+    total = by_division["value"].sum()
+    eligible = by_division[by_division["n_value"] >= public_view.VALUE_MIN_TENDERS] if public else by_division
+    top = eligible.head(top_n)
+    rest = by_division.drop(top.index)
+    rows = [{"group": code, "value": row.value, "n_value": int(row.n_value), "n_groups": 1} for code, row in top.iterrows()]
+    if len(rest):
+        other_n = int(rest["n_value"].sum())
+        hidden = public and other_n < public_view.VALUE_MIN_TENDERS
+        rows.append({"group": OTHER, "value": float("nan") if hidden else rest["value"].sum(),
+                     "n_value": other_n, "n_groups": len(rest)})
+    table = pd.DataFrame(rows, columns=["group", "value", "n_value", "n_groups"])
+    table["share"] = 100 * table["value"] / total
+    return table

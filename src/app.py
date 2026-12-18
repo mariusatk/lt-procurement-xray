@@ -454,8 +454,13 @@ def show_hero(tenders: pd.DataFrame) -> None:
     st.caption(t("hero.search_note"))
     if choice is not None:
         part = tenders[tenders["buyer_id"] == labels[choice]]
-        st.info(t("hero.search_result", name=choice, n=whole(len(part)), n_value=whole(part["has_value"].sum()),
-                  value=compact_eur(part["contract_value_eur"].sum())))
+        public = public_view.is_public_mode()
+        shown = public_view.search_result_numbers(len(part), int(part["has_value"].sum()),
+                                                  part["contract_value_eur"].sum(), public)
+        key = "hero.search_result_hidden" if pd.isna(shown["value"]) else "hero.search_result"
+        st.info(t(key, name=choice, n=whole(shown["n"]) if isinstance(shown["n"], int) else shown["n"],
+                  n_value=whole(shown["n_value"]) if isinstance(shown["n_value"], int) else shown["n_value"],
+                  value="" if pd.isna(shown["value"]) else compact_eur(shown["value"]), min_n=public_view.VALUE_MIN_TENDERS))
 
 
 def show_kpi_cards(tenders: pd.DataFrame) -> None:
@@ -477,19 +482,11 @@ def show_kpi_cards(tenders: pd.DataFrame) -> None:
     ]), unsafe_allow_html=True)
 
 
-def division_value_table(tenders: pd.DataFrame) -> pd.DataFrame:
-    """Known contract value per CPV division: the 6 largest + one 'other' row, with each share of the known total."""
-    known = tenders[tenders["has_value"]]
-    by_division = known.groupby("cpv_division")["contract_value_eur"].sum().sort_values(ascending=False)
-    total = by_division.sum()
-    rows = []
-    for code, value in by_division.head(TOP_DIVISIONS_N).items():
-        rows.append({"label": division_label(code), "value": value})
-    rest = by_division.iloc[TOP_DIVISIONS_N:]
-    if len(rest):
-        rows.append({"label": t("divbars.other", n=len(rest)), "value": rest.sum()})
-    table = pd.DataFrame(rows)
-    table["share"] = 100 * table["value"] / total
+def division_value_table(tenders: pd.DataFrame, public: bool = False) -> pd.DataFrame:
+    """Known contract value per CPV division: the largest ones + one 'other' row, with each share of the known total."""
+    table = trend_stats.division_value_rows(tenders[tenders["has_value"]], TOP_DIVISIONS_N, public)
+    table["label"] = [t("divbars.other", n=row.n_groups) if row.group == trend_stats.OTHER else division_label(row.group)
+                      for row in table.itertuples()]
     return table
 
 
@@ -497,11 +494,13 @@ def show_month_and_division_bars(tenders: pd.DataFrame) -> None:
     """Two cards side by side: tenders per record month (bars) and known value by CPV division (horizontal bars)."""
     year = current_year()
     n_value = int(tenders["has_value"].sum())
-    table = division_value_table(tenders)
+    public = public_view.is_public_mode()
+    table = division_value_table(tenders, public).dropna(subset=["share"])   # a hidden row gets no bar
     bars = html_parts.bar_chart(month_bars(tenders, year), t("monthly.title"), t("monthly.subtitle", year=year))
     division_bars = html_parts.share_bars(
         list(zip(table["label"], table["share"])), t("divbars.title"), t("divbars.subtitle"),
-        t("divbars.note", n=whole(n_value), pct=pct_text(safe_pct(n_value, len(tenders))), top=TOP_DIVISIONS_N))
+        t("divbars.note", n=whole(n_value), pct=pct_text(safe_pct(n_value, len(tenders))), top=TOP_DIVISIONS_N)
+        + (" " + t("divbars.public_note", min_n=public_view.VALUE_MIN_TENDERS) if public else ""))
     st.markdown(f'<div class="grid-two">{bars}{division_bars}</div>', unsafe_allow_html=True)
     st.caption(t("monthly.note"))
 
@@ -545,18 +544,17 @@ def show_competition(tenders: pd.DataFrame) -> None:
 
 def show_buyers_table(tenders: pd.DataFrame) -> None:
     """The ten buyers with the most tenders: n, share with a value, known value. Ordered by volume only."""
-    by_buyer = (tenders.groupby("buyer_id")
-                .agg(name=("buyer_name", "first"), n=("main_ocid", "size"), n_value=("has_value", "sum"),
-                     value=("contract_value_eur", "sum"))
-                .sort_values(["n", "name"], ascending=[False, True]))
-    top = by_buyer.head(10)
-    rows = [[row.name_, whole(row.n), pct_text(safe_pct(row.n_value, row.n)),
-             compact_eur(row.value) if row.n_value else ""]
-            for row in top.rename(columns={"name": "name_"}).itertuples()]
+    public = public_view.is_public_mode()
+    top = trend_stats.top_buyers(tenders, 10, public)
+    rows = [[row.buyer_name, count_text(row.n_tenders, public), EMPTY_TEXT if pd.isna(row.pct_with_value) else pct_text(row.pct_with_value),
+             EMPTY_TEXT if pd.isna(row.value_eur) else compact_eur(row.value_eur)]
+            for row in top.itertuples()]
+    foot = t("buyers.foot") + (" " + t("buyers.public_note", n=public_view.SMALL_COUNT, min_n=public_view.VALUE_MIN_TENDERS)
+                               if public else "")
     st.markdown(html_parts.html_table(
         [t("col.buyer_name"), t("col.n_tenders"), t("col.pct_with_value"), t("col.known_value_eur")], rows,
-        [False, True, True, True], t("buyers.title"), t("buyers.subtitle", shown=len(top), total=whole(len(by_buyer)),
-                                                        year=current_year()), t("buyers.foot"), t("table.scroll_hint")),
+        [False, True, True, True], t("buyers.title"), t("buyers.subtitle", shown=len(top), total=whole(tenders["buyer_id"].nunique()),
+                                                        year=current_year()), foot, t("table.scroll_hint")),
         unsafe_allow_html=True)
 
 
@@ -1722,21 +1720,20 @@ def composition_export(long: pd.DataFrame, kind: str, public: bool) -> pd.DataFr
 
 def history_display(summary: pd.DataFrame, public: bool) -> pd.DataFrame:
     year_label = group_label_function("source_year")
+    summary = public_view.mask_year_values(summary, public)   # a year value from < 10 valued tenders becomes NaN
     rows = []
     for row in summary.itertuples():
-        hide_value = public and row.n_value < public_view.SMALL_COUNT
         rows.append({
             t("bh.col_year"): year_label(row.year),
             t("col.n_tenders"): count_text(row.n_tenders, public),
             t("cov.col_value"): count_with_share(row.n_value, row.pct_value, public),
-            t("bh.col_known"): EMPTY_TEXT if hide_value or pd.isna(row.known_value_eur) else money(row.known_value_eur),
+            t("bh.col_known"): EMPTY_TEXT if pd.isna(row.known_value_eur) else money(row.known_value_eur),
             t("cov.col_bids"): count_with_share(row.n_bid_data, row.pct_bid_data, public)})
     return pd.DataFrame(rows)
 
 
 def history_export(summary: pd.DataFrame, public: bool) -> pd.DataFrame:
-    prepared = summary.copy()
-    prepared.loc[public & (prepared["n_value"] < public_view.SMALL_COUNT), "known_value_eur"] = float("nan")
+    prepared = public_view.mask_year_values(summary, public)
     prepared["known_value_eur"] = prepared["known_value_eur"].round(0)
     prepared = group_stats.export_counts(prepared, {"n_tenders": None, "n_value": "pct_value", "n_bid_data": "pct_bid_data"},
                                          public)
@@ -1759,11 +1756,11 @@ def load_buyer_names(buyer_id: str) -> pd.DataFrame:
 
 
 def value_bars(summary: pd.DataFrame, flagged: list, public: bool) -> list:
-    """(label, thousand EUR) per year for the bar chart. A year without a known value (or, public mode, with < 3) gets no bar."""
+    """(label, thousand EUR) per year for the bar chart. A year without a known value (or, public mode, with < 10) gets no bar."""
     bars = []
-    for row in summary.itertuples():
-        hidden = pd.isna(row.known_value_eur) or (public and row.n_value < public_view.SMALL_COUNT)
-        bars.append((f"{row.year}*" if row.year in flagged else str(row.year), 0 if hidden else row.known_value_eur / 1000))
+    for row in public_view.mask_year_values(summary, public).itertuples():
+        bars.append((f"{row.year}*" if row.year in flagged else str(row.year),
+                     0 if pd.isna(row.known_value_eur) else row.known_value_eur / 1000))
     return bars
 
 
@@ -1820,7 +1817,7 @@ def show_buyer_portfolio(buyer_id: str, history: pd.DataFrame, flagged: list, pu
     if totals["n_tenders"] < min_n:
         st.info(t("pf.too_small", first=years[0], last=years[-1], min_n=min_n))
         return []
-    hide_total = pd.isna(totals["value_eur"]) or (public and totals["n_value"] < public_view.SMALL_COUNT)
+    hide_total = pd.isna(totals["value_eur"]) or (public and totals["n_value"] < public_view.VALUE_MIN_TENDERS)
     st.caption(t("pf.totals", n=count_text(totals["n_tenders"], public), n_value=count_text(totals["n_value"], public),
                  value=EMPTY_TEXT if hide_total else money(totals["value_eur"])))
 
@@ -1862,7 +1859,7 @@ def show_buyer_history(buyer_id: str, buyer_label: str) -> None:
                                      t("bh.value_chart_subtitle", flagged=", ".join(map(str, flagged)))),
                 unsafe_allow_html=True)
     st.caption(value_coverage_line(summary, public))
-    st.caption(t("bh.value_chart_note", n=public_view.SMALL_COUNT, flagged=", ".join(map(str, flagged))))
+    st.caption(t("bh.value_chart_note", n=public_view.VALUE_MIN_TENDERS, flagged=", ".join(map(str, flagged))))
 
     blocks = [(t("bh.by_year"), history_export(summary, public))]
     for column, kind, title_key, top in [("procurement_method", "procurement_method", "bh.method_title", None),

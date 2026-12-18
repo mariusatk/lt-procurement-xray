@@ -225,3 +225,30 @@ def share_caption_numbers(pct_n: float, n: int, pct_value: float, n_valued: int,
 def mask_bars(bars: list, public: bool) -> list:
     """[(label, value)] for a bar chart. Public mode: a value below SMALL_COUNT gets no bar (0), like the other public charts."""
     return [(label, 0 if public and value < SMALL_COUNT else value) for label, value in bars]
+
+
+def mask_year_values(summary, public: bool):
+    """The per-year summary of a buyer (trend_stats.year_summary) with the known value emptied where it is too thin.
+
+    Public mode: a year whose known value comes from fewer than VALUE_MIN_TENDERS tenders WITH a value gets NaN in
+    "known_value_eur" (the same rule as every other sum in the public version). The counts are left alone: they follow
+    the "<3" rule separately. Local mode: the summary as it is. A copy is returned.
+    """
+    shown = summary.copy()
+    if public:
+        shown.loc[shown["n_value"] < VALUE_MIN_TENDERS, "known_value_eur"] = float("nan")
+    return shown
+
+
+def search_result_numbers(n: int, n_value: int, value: float, public: bool) -> dict:
+    """The line under the overview buyer search: tenders, tenders with a value, known value of one buyer.
+
+    Public mode: a count below SMALL_COUNT becomes "<3" (the part with a value is small too when the whole is small);
+    the value is NaN unless VALUE_MIN_TENDERS tenders have a value. Local mode: the numbers as they are.
+    """
+    if not public:
+        return {"n": n, "n_value": n_value, "value": value}
+    n_small = n < SMALL_COUNT
+    return {"n": SMALL_TEXT if n_small else n,
+            "n_value": SMALL_TEXT if n_small or n_value < SMALL_COUNT else n_value,
+            "value": float("nan") if n_value < VALUE_MIN_TENDERS else value}

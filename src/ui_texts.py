@@ -368,6 +368,13 @@ TEXTS = {
                              "šiame laisvame tekste gali būti asmens duomenų."),
         "hero.search_result": ("**{name}** – {n} pirkimų, iš jų {n_value} su žinoma sutarties verte "
                                "(žinoma vertė {value}). Daugiau: puslapis „Pirkėjo profilis“."),
+        "hero.search_result_hidden": ("**{name}** – {n} pirkimų, iš jų {n_value} su žinoma sutarties verte "
+                                      "(vertė viešoje versijoje nerodoma, kai pirkimų su verte yra mažiau nei {min_n}). "
+                                      "Daugiau: puslapis „Pirkėjo profilis“."),
+        "divbars.public_note": ("Viešoje versijoje skyriai, kuriuose vertę turi mažiau nei {min_n} pirkimų, sudėti į „Kiti“; "
+                                "dalys skaičiuojamos nuo visos žinomos vertės, todėl rodomų dalių suma gali būti mažesnė nei 100\u00a0%."),
+        "buyers.public_note": ("Viešoje versijoje skaičiai, mažesni nei {n}, rodomi kaip „<{n}“, o vertė – tik tada, kai "
+                               "sutarties vertę turi bent {min_n} pirkimų („–“ = nerodoma)."),
         "kpi.tenders": "Pirkimai",
         "kpi.tenders_help": "Visi {year} m. pirkimai duomenų bazėje.",
         "kpi.with_value": "Su sutarties verte",
